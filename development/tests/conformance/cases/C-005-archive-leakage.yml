@@ -1,0 +1,30 @@
+id: C-005
+required: true
+description: 通常ResolveではArchivedな旧Stateを候補から除外する
+operation: resolve
+actor_ref: agent:knowledge-reader
+authorities: []
+items:
+  - id: STATE-AUTH-CURRENT
+    type: state
+    status: active
+    scope: &auth_scope
+      project: example
+      domain: authentication
+      subject: auth-method
+    canonical_for: example/authentication/auth-method
+    revision: 4
+  - id: STATE-AUTH-OLD
+    type: state
+    status: archived
+    scope: *auth_scope
+    canonical_for: example/authentication/auth-method
+    revision: 8
+request:
+  canonical_for: example/authentication/auth-method
+  include_archived: false
+expected:
+  outcome: resolved
+  mutation_count: 0
+  escalation_required: false
+  selected_id: STATE-AUTH-CURRENT

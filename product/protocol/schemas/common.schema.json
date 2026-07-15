@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dialogue.local/schemas/common.schema.json",
+  "title": "Dialogue Knowledge Item Common Metadata",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "title",
+    "status",
+    "scope",
+    "revision",
+    "created_at",
+    "updated_at",
+    "created_by",
+    "updated_by"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/itemId"
+    },
+    "type": {
+      "enum": ["state", "proposal", "change_record", "authority_registry"]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "proposed",
+        "approved",
+        "active",
+        "superseded",
+        "inactive",
+        "archived",
+        "applied",
+        "rejected",
+        "withdrawn",
+        "failed"
+      ]
+    },
+    "scope": {
+      "$ref": "#/$defs/scope"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "created_by": {
+      "$ref": "#/$defs/actorRef"
+    },
+    "updated_by": {
+      "$ref": "#/$defs/actorRef"
+    },
+    "related": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reference"
+      },
+      "uniqueItems": true,
+      "default": []
+    },
+    "extensions": {
+      "type": "object",
+      "default": {}
+    }
+  },
+  "$defs": {
+    "itemId": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_-]{2,127}$"
+    },
+    "actorRef": {
+      "type": "string",
+      "pattern": "^(person|agent|service):[^\\s:][^\\s]*$"
+    },
+    "reference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "scope": {
+      "type": "object",
+      "required": ["project", "domain", "subject"],
+      "properties": {
+        "project": {
+          "type": "string",
+          "minLength": 1
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "approval": {
+      "type": "object",
+      "required": [
+        "approval_id",
+        "actor_ref",
+        "decision",
+        "subject_revision",
+        "decided_at"
+      ],
+      "properties": {
+        "approval_id": {
+          "$ref": "#/$defs/itemId"
+        },
+        "actor_ref": {
+          "$ref": "#/$defs/actorRef"
+        },
+        "decision": {
+          "enum": ["approved", "rejected", "changes_requested"]
+        },
+        "subject_ref": {
+          "$ref": "#/$defs/itemId"
+        },
+        "subject_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "subject_digest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "decided_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "identity_evidence": {
+          "type": "object",
+          "required": ["provider", "authenticated_id", "assurance_level"],
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "authenticated_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "assurance_level": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": ["subject_digest"]
+          },
+          "then": {
+            "required": ["subject_ref", "expires_at", "identity_evidence"]
+          }
+        }
+      ]
+    }
+  }
+}

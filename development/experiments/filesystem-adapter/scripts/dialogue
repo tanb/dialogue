@@ -1,0 +1,14 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "rbconfig"
+
+project_root = ENV.fetch("DIALOGUE_PROJECT_ROOT", Dir.pwd)
+cli = File.expand_path("../bin/dialogue", __dir__)
+
+unless File.file?(cli)
+  warn "Dialogue CLI not found at #{cli}"
+  exit 2
+end
+
+exec(RbConfig.ruby, cli, "--root", project_root, *ARGV)

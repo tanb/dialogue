@@ -1,0 +1,6 @@
+version: 1
+source:
+  type: git
+  url: https://github.com/tanb/dialogue.git
+  ref: main
+  path: development/knowledge

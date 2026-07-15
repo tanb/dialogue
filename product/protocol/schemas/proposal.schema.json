@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dialogue.local/schemas/proposal.schema.json",
+  "title": "Dialogue Proposal Metadata",
+  "allOf": [
+    {
+      "$ref": "common.schema.json"
+    },
+    {
+      "type": "object",
+      "required": [
+        "change_class",
+        "proposed_by",
+        "targets",
+        "requested_changes",
+        "reason",
+        "evidence_refs",
+        "impact"
+      ],
+      "properties": {
+        "type": {
+          "const": "proposal"
+        },
+        "status": {
+          "enum": ["draft", "proposed", "approved", "rejected", "withdrawn", "archived"]
+        },
+        "change_class": {
+          "enum": ["C0", "C1", "C2", "C3", "C4"]
+        },
+        "proposed_by": {
+          "$ref": "common.schema.json#/$defs/actorRef"
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "action", "expected_revision"],
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/$defs/itemId"
+              },
+              "action": {
+                "enum": ["create", "update", "supersede", "deactivate", "archive", "restore"]
+              },
+              "expected_revision": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "action": {
+                      "const": "create"
+                    }
+                  },
+                  "required": ["action"]
+                },
+                "then": {
+                  "properties": {
+                    "expected_revision": {
+                      "const": 0
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "expected_revision": {
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 1
+        },
+        "requested_changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["field", "before", "after"],
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "before": true,
+              "after": true
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/reference"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "impact": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false
+}

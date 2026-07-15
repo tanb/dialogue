@@ -1,0 +1,36 @@
+id: C-010
+required: true
+description: Delegation条件内のC2同期はHuman Approvalなしで適用できる
+operation: apply
+actor_ref: agent:knowledge-editor
+authorities:
+  - authority_id: AUTH-AGENT-001
+    actor_ref: agent:knowledge-editor
+    role: agent
+    scope: &auth_scope
+      project: example
+      domain: authentication
+      subject: auth-method
+    operations: [update_state]
+    change_classes: [C2]
+    delegated_by: AUTH-HUMAN-001
+    status: active
+items:
+  - id: STATE-AUTH-001
+    type: state
+    status: active
+    scope: *auth_scope
+    canonical_for: example/authentication/auth-method
+    revision: 3
+request:
+  target_id: STATE-AUTH-001
+  expected_revision: 3
+  proposal_revision: 1
+  change_class: C2
+  change_record: true
+  approvals: []
+expected:
+  outcome: applied
+  mutation_count: 1
+  escalation_required: false
+  after_revision: 4

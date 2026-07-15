@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dialogue.local/schemas/authority-registry.schema.json",
+  "title": "Dialogue Authority Registry Metadata",
+  "allOf": [
+    {
+      "$ref": "common.schema.json"
+    },
+    {
+      "type": "object",
+      "required": ["registry_for", "authorities"],
+      "properties": {
+        "type": {
+          "const": "authority_registry"
+        },
+        "status": {
+          "enum": ["draft", "proposed", "active", "superseded", "archived"]
+        },
+        "registry_for": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authorities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/authority"
+          },
+          "minItems": 1
+        },
+        "identity_bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identityBinding"
+          },
+          "minItems": 1
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "identityBinding": {
+      "type": "object",
+      "required": [
+        "binding_id",
+        "provider",
+        "authenticated_id",
+        "actor_ref",
+        "assurance_level",
+        "valid_from",
+        "valid_until",
+        "status"
+      ],
+      "properties": {
+        "binding_id": {
+          "$ref": "common.schema.json#/$defs/itemId"
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authenticated_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor_ref": {
+          "$ref": "common.schema.json#/$defs/actorRef"
+        },
+        "assurance_level": {
+          "type": "string",
+          "minLength": 1
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "valid_until": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "status": {
+          "enum": ["active", "inactive", "superseded"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "authority": {
+      "type": "object",
+      "required": [
+        "authority_id",
+        "actor_ref",
+        "role",
+        "scope",
+        "operations",
+        "change_classes",
+        "valid_from",
+        "valid_until",
+        "delegated_by",
+        "status"
+      ],
+      "properties": {
+        "authority_id": {
+          "$ref": "common.schema.json#/$defs/itemId"
+        },
+        "actor_ref": {
+          "$ref": "common.schema.json#/$defs/actorRef"
+        },
+        "role": {
+          "enum": [
+            "human_authority",
+            "knowledge_steward",
+            "contributor",
+            "reviewer",
+            "knowledge_curator",
+            "backend_custodian",
+            "agent"
+          ]
+        },
+        "scope": {
+          "$ref": "common.schema.json#/$defs/scope"
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "read",
+              "search",
+              "propose",
+              "edit_nonsemantic",
+              "update_state",
+              "review",
+              "approve",
+              "approve_semantic_change",
+              "resolve_conflict",
+              "activate",
+              "supersede",
+              "deactivate",
+              "archive",
+              "restore",
+              "change_governance"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "change_classes": {
+          "type": "array",
+          "items": {
+            "enum": ["C0", "C1", "C2", "C3", "C4"]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "valid_until": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "delegated_by": {
+          "type": ["string", "null"],
+          "pattern": "^AUTH-[A-Z0-9_-]+$"
+        },
+        "status": {
+          "enum": ["active", "inactive", "superseded"]
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

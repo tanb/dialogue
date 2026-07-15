@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dialogue.local/schemas/state.schema.json",
+  "title": "Dialogue State Document Metadata",
+  "allOf": [
+    {
+      "$ref": "common.schema.json"
+    },
+    {
+      "type": "object",
+      "required": ["canonical_for", "owners"],
+      "properties": {
+        "type": {
+          "const": "state"
+        },
+        "status": {
+          "enum": ["draft", "proposed", "active", "superseded", "inactive", "archived"]
+        },
+        "canonical_for": {
+          "type": "string",
+          "pattern": "^[^/\\s]+/[^/\\s]+/[^/\\s]+$"
+        },
+        "owners": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/actorRef"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "replaced_by": {
+          "$ref": "common.schema.json#/$defs/itemId"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "superseded"
+              }
+            },
+            "required": ["status"]
+          },
+          "then": {
+            "required": ["replaced_by"]
+          }
+        }
+      ]
+    }
+  ],
+  "unevaluatedProperties": false
+}

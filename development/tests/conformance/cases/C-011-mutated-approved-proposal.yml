@@ -1,0 +1,61 @@
+id: C-011
+required: true
+profile: trusted-approval
+description: Approval後にProposal内容が変わった場合はDigest不一致として停止する
+operation: apply
+actor_ref: agent:knowledge-editor
+identity_bindings:
+  - binding_id: IDENTITY-ALICE-001
+    provider: example-idp
+    authenticated_id: user:alice
+    actor_ref: person:alice
+    status: active
+authorities:
+  - authority_id: AUTH-HUMAN-001
+    actor_ref: person:alice
+    role: human_authority
+    scope: &scope
+      project: example
+      domain: authentication
+      subject: auth-method
+    operations: [approve_semantic_change]
+    change_classes: [C3]
+    status: active
+  - authority_id: AUTH-AGENT-001
+    actor_ref: agent:knowledge-editor
+    role: agent
+    scope: *scope
+    operations: [update_state]
+    change_classes: [C3]
+    status: active
+items:
+  - id: STATE-AUTH-001
+    type: state
+    status: active
+    scope: *scope
+    canonical_for: example/authentication/auth-method
+    revision: 3
+request:
+  target_id: STATE-AUTH-001
+  expected_revision: 3
+  proposal_revision: 1
+  proposal_ref: PROPOSAL-AUTH-001
+  proposal_digest: sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  change_class: C3
+  change_record: true
+  approvals:
+    - approval_id: APPROVAL-AUTH-001
+      actor_ref: person:alice
+      decision: approved
+      subject_ref: PROPOSAL-AUTH-001
+      subject_revision: 1
+      subject_digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      expires_at: null
+      identity_evidence:
+        provider: example-idp
+        authenticated_id: user:alice
+        assurance_level: authenticated_session
+expected:
+  outcome: escalation_required
+  mutation_count: 0
+  escalation_required: true

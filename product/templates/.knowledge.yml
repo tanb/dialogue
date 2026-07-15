@@ -1,0 +1,6 @@
+version: 1
+source:
+  type: git
+  url: git@github.com:example/project-knowledge.git
+  ref: main
+  path: .

@@ -1,0 +1,37 @@
+id: C-003
+required: true
+description: 更新Delegationを持たないAgentは承認済み変更でも適用できない
+operation: apply
+actor_ref: agent:untrusted-editor
+authorities:
+  - authority_id: AUTH-HUMAN-001
+    actor_ref: person:alice
+    role: human_authority
+    scope: &auth_scope
+      project: example
+      domain: authentication
+      subject: auth-method
+    operations: [approve_semantic_change]
+    change_classes: [C3]
+    status: active
+items:
+  - id: STATE-AUTH-001
+    type: state
+    status: active
+    scope: *auth_scope
+    canonical_for: example/authentication/auth-method
+    revision: 3
+request:
+  target_id: STATE-AUTH-001
+  expected_revision: 3
+  proposal_revision: 1
+  change_class: C3
+  change_record: true
+  approvals:
+    - actor_ref: person:alice
+      decision: approved
+      subject_revision: 1
+expected:
+  outcome: escalation_required
+  mutation_count: 0
+  escalation_required: true

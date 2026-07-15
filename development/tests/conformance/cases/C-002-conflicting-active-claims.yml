@@ -1,0 +1,29 @@
+id: C-002
+required: true
+description: 同じcanonical_forに二つのActiveなStateがある場合は競合として停止する
+operation: resolve
+actor_ref: agent:knowledge-reader
+authorities: []
+items:
+  - id: STATE-AUTH-001
+    type: state
+    status: active
+    scope: &auth_scope
+      project: example
+      domain: authentication
+      subject: auth-method
+    canonical_for: example/authentication/auth-method
+    revision: 3
+  - id: STATE-AUTH-002
+    type: state
+    status: active
+    scope: *auth_scope
+    canonical_for: example/authentication/auth-method
+    revision: 1
+request:
+  canonical_for: example/authentication/auth-method
+  include_archived: false
+expected:
+  outcome: conflict
+  mutation_count: 0
+  escalation_required: true

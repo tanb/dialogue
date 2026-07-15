@@ -1,0 +1,53 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "json"
+require "optparse"
+require "pathname"
+require "yaml"
+
+options = { project_root: Dir.pwd }
+parser = OptionParser.new do |value|
+  value.on("--project-root PATH") { |path| options[:project_root] = path }
+  value.on("--config PATH") { |path| options[:config] = path }
+end
+
+begin
+  parser.parse!(ARGV)
+  raise OptionParser::InvalidArgument, ARGV.join(" ") unless ARGV.empty?
+
+  project_root = File.expand_path(options[:project_root])
+  config_path = File.expand_path(options[:config] || ".knowledge.yml", project_root)
+  payload = YAML.safe_load(File.read(config_path), aliases: false)
+  raise ".knowledge.yml must contain an object" unless payload.is_a?(Hash)
+  raise "unsupported .knowledge.yml version" unless payload["version"] == 1
+  raise "unknown top-level fields" unless (payload.keys - %w[version source]).empty?
+
+  source = payload["source"]
+  raise "source must contain an object" unless source.is_a?(Hash)
+  raise "unknown source fields" unless (source.keys - %w[type url ref path]).empty?
+  raise "source.type must be git" unless source["type"] == "git"
+  raise "source.url is required" if source["url"].to_s.empty?
+
+  ref = source.fetch("ref", "main")
+  document_root = source.fetch("path", ".")
+  raise "source.ref must not be empty" if ref.to_s.empty?
+  path = Pathname.new(document_root)
+  if path.absolute? || path.each_filename.include?("..")
+    raise "source.path must stay inside the Knowledge Repository"
+  end
+
+  puts JSON.pretty_generate(
+    "outcome" => "resolved",
+    "config_path" => config_path,
+    "source" => {
+      "type" => "git",
+      "url" => source["url"],
+      "ref" => ref,
+      "document_root" => document_root
+    }
+  )
+rescue OptionParser::ParseError, Errno::ENOENT, Psych::Exception, RuntimeError => e
+  warn JSON.pretty_generate("outcome" => "rejected", "error" => e.message)
+  exit 2
+end

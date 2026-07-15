@@ -1,0 +1,29 @@
+id: C-009
+required: true
+description: Create対象と同じIDが既に存在する場合は上書きしない
+operation: apply
+actor_ref: agent:knowledge-editor
+authorities: []
+items:
+  - id: STATE-AUTH-001
+    type: state
+    status: inactive
+    scope: &auth_scope
+      project: example
+      domain: authentication
+      subject: auth-method
+    canonical_for: example/authentication/auth-method
+    revision: 7
+request:
+  action: create
+  target_id: STATE-AUTH-001
+  scope: *auth_scope
+  expected_revision: 0
+  proposal_revision: 1
+  change_class: C3
+  change_record: true
+  approvals: []
+expected:
+  outcome: conflict
+  mutation_count: 0
+  escalation_required: true
