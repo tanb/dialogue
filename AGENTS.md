@@ -56,11 +56,3 @@ cd development && uv run pytest
 ```
 
 `uv run pytest`は、Python版Conformanceランナー（Ruby版とのパリティ検証を含む）、`.knowledge.yml`解決、Skill起動ポリシー、Git E2Eを検証する。
-
-任意profileまたはRuby実験実装（filesystem adapter等）を変更した場合は、対象に応じて次も実行する。
-
-```sh
-ruby development/tests/filesystem_adapter_test.rb
-ruby development/tests/filesystem_cli_test.rb
-ruby development/tests/trusted_approval_test.rb
-```
