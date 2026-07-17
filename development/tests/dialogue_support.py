@@ -20,6 +20,5 @@ RESOLVER = (
     / "resolve-source"
 )
 
-# resolve-source は Ruby 製の product 成果物であり、CLI として subprocess から駆動する。
-requires_ruby = shutil.which("ruby") is None
+# resolve-source は Python 製の product 成果物であり、テスト用 venv の Python で駆動する。
 requires_git = shutil.which("git") is None

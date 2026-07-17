@@ -1,24 +1,21 @@
 """resolve-source の .knowledge.yml 解決を検証する（knowledge_source_test.rb の移植）。
 
-resolve-source は Ruby 製の product 成果物であり、ここでは CLI として subprocess
-から駆動し、JSON 出力の意味を検証する言語中立テストとして実装する。
+resolve-source は Python 製の product 成果物であり、テスト用 venv の Python で
+CLI として駆動し、JSON 出力の意味を検証する。
 """
 
 from __future__ import annotations
 
 import json
 import subprocess
+import sys
 
-import pytest
-
-from dialogue_support import REPO_ROOT, RESOLVER, requires_ruby
-
-pytestmark = pytest.mark.skipif(requires_ruby, reason="ruby 未インストール")
+from dialogue_support import REPO_ROOT, RESOLVER
 
 
 def _capture(root):
     return subprocess.run(
-        ["ruby", str(RESOLVER), "--project-root", str(root)],
+        [sys.executable, str(RESOLVER), "--project-root", str(root)],
         capture_output=True,
         text=True,
         check=False,

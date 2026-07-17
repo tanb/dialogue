@@ -7,15 +7,16 @@ scope:
   project: dialogue
   domain: governance
   subject: protocol-conformance
-revision: 4
+revision: 5
 created_at: "2026-07-16T00:00:00+09:00"
-updated_at: "2026-07-16T04:00:43+09:00"
+updated_at: "2026-07-17T22:55:37+09:00"
 created_by: agent:codex
-updated_by: agent:codex
+updated_by: agent:claude
 related:
   - PROTOCOL-001
   - GOVERNANCE-001
   - STATE-TRUSTED-APPROVAL-001
+  - CHANGE-0011
 canonical_for: dialogue/governance/protocol-conformance
 owners:
   - person:project-owner
@@ -85,10 +86,10 @@ Backend固有の追加情報を返してもよいが、Coreの期待結果を弱
 
 ## 5. Reference oracle
 
-`development/scripts/check-conformance.rb`はv0.2の参照オラクルである。Adapter実装そのものではなく、ケースから期待される安全判断を実行可能な形で固定する。
+`development/scripts/check_conformance.py`はv0.2の参照オラクルである。Adapter実装そのものではなく、ケースから期待される安全判断を実行可能な形で固定する。
 
 ```sh
-ruby development/scripts/check-conformance.rb
+cd development && uv run python scripts/check_conformance.py
 ```
 
 ## 6. Repository validation
@@ -96,7 +97,7 @@ ruby development/scripts/check-conformance.rb
 次のコマンドでSchema構文とローカル参照、文書ID、Markdownリンク、ケース形式、参照オラクルを一括検証する。
 
 ```sh
-ruby development/scripts/validate-repository.rb
+cd development && uv run python scripts/validate_repository.py
 ```
 
 JSON Schemaの完全なメタスキーマ検証は、Draft 2020-12対応validatorを利用できる環境で追加実行すべきである。標準検証コマンドは参照Adapterの依存管理とともに確定する。

@@ -7,22 +7,23 @@ scope:
   project: dialogue
   domain: validation
   subject: mvp-git-e2e
-revision: 1
+revision: 2
 created_at: "2026-07-16T04:09:27+09:00"
-updated_at: "2026-07-16T04:09:27+09:00"
+updated_at: "2026-07-17T22:55:37+09:00"
 created_by: agent:codex
-updated_by: agent:codex
+updated_by: agent:claude
 related:
   - STATE-PRODUCT-SCOPE-001
   - PROPOSAL-0006
   - CHANGE-0006
+  - CHANGE-0011
 canonical_for: dialogue/validation/mvp-git-e2e
 owners:
   - person:project-owner
 extensions:
   verdict: passed
   environment: local-temporary-git
-  test_file: development/tests/knowledge_git_e2e_test.rb
+  test_file: development/tests/test_knowledge_git_e2e.py
 ---
 
 # MVP Git Knowledge Repository E2E Validation
@@ -61,7 +62,7 @@ Project/.knowledge.yml
 ## Test result
 
 ```text
-KnowledgeGitE2ETest: 2 runs, 54 assertions, 0 failures, 0 errors
+test_knowledge_git_e2e.py: 2 passed
 ```
 
 ## Not yet validated
@@ -75,5 +76,5 @@ KnowledgeGitE2ETest: 2 runs, 54 assertions, 0 failures, 0 errors
 ## Reproduction
 
 ```sh
-ruby development/tests/knowledge_git_e2e_test.rb
+cd development && uv run pytest tests/test_knowledge_git_e2e.py
 ```

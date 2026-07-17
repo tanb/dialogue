@@ -1,53 +1,98 @@
-#!/usr/bin/env ruby
-# frozen_string_literal: true
+#!/usr/bin/env python3
+"""Resolve the shared Knowledge Repository source from a project's .knowledge.yml.
 
-require "json"
-require "optparse"
-require "pathname"
-require "yaml"
+Reads and validates the v1 `.knowledge.yml` contract and prints the resolved Git
+source (url, ref, document_root) as JSON. Rejects unknown versions/fields,
+missing URLs, and document paths that escape the Knowledge Repository.
 
-options = { project_root: Dir.pwd }
-parser = OptionParser.new do |value|
-  value.on("--project-root PATH") { |path| options[:project_root] = path }
-  value.on("--config PATH") { |path| options[:config] = path }
-end
+Requires PyYAML (`pip install pyyaml`).
+"""
 
-begin
-  parser.parse!(ARGV)
-  raise OptionParser::InvalidArgument, ARGV.join(" ") unless ARGV.empty?
+from __future__ import annotations
 
-  project_root = File.expand_path(options[:project_root])
-  config_path = File.expand_path(options[:config] || ".knowledge.yml", project_root)
-  payload = YAML.safe_load(File.read(config_path), aliases: false)
-  raise ".knowledge.yml must contain an object" unless payload.is_a?(Hash)
-  raise "unsupported .knowledge.yml version" unless payload["version"] == 1
-  raise "unknown top-level fields" unless (payload.keys - %w[version source]).empty?
+import argparse
+import json
+import os
+import pathlib
+import sys
 
-  source = payload["source"]
-  raise "source must contain an object" unless source.is_a?(Hash)
-  raise "unknown source fields" unless (source.keys - %w[type url ref path]).empty?
-  raise "source.type must be git" unless source["type"] == "git"
-  raise "source.url is required" if source["url"].to_s.empty?
+import yaml
 
-  ref = source.fetch("ref", "main")
-  document_root = source.fetch("path", ".")
-  raise "source.ref must not be empty" if ref.to_s.empty?
-  path = Pathname.new(document_root)
-  if path.absolute? || path.each_filename.include?("..")
-    raise "source.path must stay inside the Knowledge Repository"
-  end
 
-  puts JSON.pretty_generate(
-    "outcome" => "resolved",
-    "config_path" => config_path,
-    "source" => {
-      "type" => "git",
-      "url" => source["url"],
-      "ref" => ref,
-      "document_root" => document_root
+class Rejected(Exception):
+    """A validation failure that should be reported as outcome=rejected."""
+
+
+def resolve(project_root, config):
+    project_root = os.path.abspath(project_root)
+    config_path = os.path.abspath(
+        os.path.join(project_root, config or ".knowledge.yml")
+    )
+
+    try:
+        with open(config_path, encoding="utf-8") as handle:
+            payload = yaml.safe_load(handle.read())
+    except FileNotFoundError as error:
+        raise Rejected(str(error)) from error
+    except yaml.YAMLError as error:
+        raise Rejected(str(error)) from error
+
+    if not isinstance(payload, dict):
+        raise Rejected(".knowledge.yml must contain an object")
+    if payload.get("version") != 1:
+        raise Rejected("unsupported .knowledge.yml version")
+    if set(payload.keys()) - {"version", "source"}:
+        raise Rejected("unknown top-level fields")
+
+    source = payload.get("source")
+    if not isinstance(source, dict):
+        raise Rejected("source must contain an object")
+    if set(source.keys()) - {"type", "url", "ref", "path"}:
+        raise Rejected("unknown source fields")
+    if source.get("type") != "git":
+        raise Rejected("source.type must be git")
+    if not str(source.get("url") or ""):
+        raise Rejected("source.url is required")
+
+    ref = source.get("ref", "main")
+    document_root = source.get("path", ".")
+    if not str(ref or ""):
+        raise Rejected("source.ref must not be empty")
+
+    path = pathlib.PurePosixPath(document_root)
+    if path.is_absolute() or ".." in path.parts:
+        raise Rejected("source.path must stay inside the Knowledge Repository")
+
+    return {
+        "outcome": "resolved",
+        "config_path": config_path,
+        "source": {
+            "type": "git",
+            "url": source["url"],
+            "ref": ref,
+            "document_root": document_root,
+        },
     }
-  )
-rescue OptionParser::ParseError, Errno::ENOENT, Psych::Exception, RuntimeError => e
-  warn JSON.pretty_generate("outcome" => "rejected", "error" => e.message)
-  exit 2
-end
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(add_help=True)
+    parser.add_argument("--project-root", default=os.getcwd())
+    parser.add_argument("--config", default=None)
+    args = parser.parse_args(argv)
+
+    try:
+        result = resolve(args.project_root, args.config)
+    except Rejected as error:
+        print(
+            json.dumps({"outcome": "rejected", "error": str(error)}, indent=2),
+            file=sys.stderr,
+        )
+        return 2
+
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

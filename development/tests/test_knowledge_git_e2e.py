@@ -5,14 +5,13 @@ from __future__ import annotations
 import json
 import pathlib
 import subprocess
+import sys
 
 import pytest
 
-from dialogue_support import RESOLVER, requires_git, requires_ruby
+from dialogue_support import RESOLVER, requires_git
 
-pytestmark = pytest.mark.skipif(
-    requires_ruby or requires_git, reason="ruby / git 未インストール"
-)
+pytestmark = pytest.mark.skipif(requires_git, reason="git 未インストール")
 
 INITIAL_STATE = (
     "---\n"
@@ -118,7 +117,7 @@ def fixture(tmp_path):
 
 
 def _resolve_source(project):
-    output = _run("ruby", str(RESOLVER), "--project-root", str(project))
+    output = _run(sys.executable, str(RESOLVER), "--project-root", str(project))
     result = json.loads(output)
     assert result["outcome"] == "resolved"
     return result

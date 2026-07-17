@@ -23,4 +23,4 @@
 2. 確定した意味変更ではStateと独立したChange Recordを更新する。
 3. C3またはC4はHuman Approvalの対象とrevisionを記録する。
 4. AppliedなChange Recordを後から上書きしない。訂正は新しい変更として記録する。
-5. `ruby development/scripts/validate-repository.rb`で検証してからpushする。
+5. `cd development && uv run python scripts/validate_repository.py`で検証してからpushする。
