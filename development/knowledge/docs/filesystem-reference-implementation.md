@@ -2,16 +2,16 @@
 id: STATE-REFERENCE-IMPLEMENTATION-001
 type: state
 title: Filesystem Reference Adapter Experiment
-status: inactive
+status: archived
 scope:
   project: dialogue
   domain: product
   subject: filesystem-reference-implementation
-revision: 4
+revision: 5
 created_at: "2026-07-16T03:23:25+09:00"
-updated_at: "2026-07-16T04:18:01+09:00"
+updated_at: "2026-07-17T22:55:37+09:00"
 created_by: agent:codex
-updated_by: agent:codex
+updated_by: agent:claude
 related:
   - PROTOCOL-001
   - GOVERNANCE-001
@@ -26,13 +26,14 @@ related:
   - CHANGE-0005
   - PROPOSAL-0007
   - CHANGE-0007
+  - CHANGE-0010
 canonical_for: dialogue/product/filesystem-reference-implementation
 owners:
   - person:project-owner
 extensions:
   document_kind: product-component
   version: 0.3.0
-  development_status: frozen
+  development_status: removed
   product_status: out-of-v1
 ---
 
@@ -40,14 +41,16 @@ extensions:
 
 ## Current disposition
 
-- CLI: `development/experiments/filesystem-adapter/bin/dialogue`
-- Adapter: `development/experiments/filesystem-adapter/adapters/filesystem/lib/dialogue/`
-- API tests: `development/tests/filesystem_adapter_test.rb`
-- CLI tests: `development/tests/filesystem_cli_test.rb`
+この実験実装は2026-07-17にリポジトリから削除された（`CHANGE-0010`）。コード、CLI、API/CLIテストはリポジトリに残っていない。本StateはArchivedであり、通常のResolveでは選択されず、明示的な履歴調査のためにのみ参照する。
 
-この実装はProduct v1の配布対象ではない。Protocolの初期検証結果を保持するためInactiveな実験資産として保存し、v1開発中は原則として機能追加を行わない。
+削除前の構成（歴史的記録）:
 
-Product v1の主導線は、`product/skills/manage-project-knowledge/`が`.knowledge.yml`からGit Knowledge Repositoryを発見し、標準のGit操作とファイル操作で参照・編集するフローである。
+- CLI: `development/experiments/filesystem-adapter/bin/dialogue`（削除済み）
+- Adapter: `development/experiments/filesystem-adapter/adapters/filesystem/lib/dialogue/`（削除済み）
+- API tests: `development/tests/filesystem_adapter_test.rb`（削除済み）
+- CLI tests: `development/tests/filesystem_cli_test.rb`（削除済み）
+
+この実装はProduct v1の配布対象ではなかった。Product v1の主導線は、`product/skills/manage-project-knowledge/`が`.knowledge.yml`からGit Knowledge Repositoryを発見し、標準のGit操作とファイル操作で参照・編集するフローである。以下の設計知見は、将来Adapter相当の決定的操作APIを再検討する際の起点として保持する。
 
 ## Supported workflow
 
@@ -105,11 +108,4 @@ Trusted Approval profileを実装するProduction Adapterは、Backendの認証�
 
 ## Validation
 
-```sh
-ruby development/tests/knowledge_source_test.rb
-ruby development/tests/knowledge_git_e2e_test.rb
-ruby development/tests/filesystem_adapter_test.rb
-ruby development/tests/filesystem_cli_test.rb
-ruby development/tests/trusted_approval_test.rb
-ruby development/scripts/validate-repository.rb
-```
+実装とテストは削除済みのため、本Stateに対応する実行検証はない。リポジトリ全体の検証手順は`README.md`の Development validation を参照する。

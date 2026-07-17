@@ -18,11 +18,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.3"
-
       - name: Set up uv
         uses: astral-sh/setup-uv@v7
         with:
@@ -34,19 +29,12 @@ jobs:
           git config --global user.email "ci@example.com"
           git config --global user.name "CI"
 
-      - name: Ruby validation and tests
-        run: |
-          ruby development/scripts/validate-repository.rb
-          ruby development/scripts/check-conformance.rb
-          ruby development/tests/knowledge_source_test.rb
-          ruby development/tests/knowledge_git_e2e_test.rb
-          ruby development/tests/skill_activation_test.rb
-          ruby development/tests/filesystem_adapter_test.rb
-          ruby development/tests/filesystem_cli_test.rb
-          ruby development/tests/trusted_approval_test.rb
-
-      - name: Python tests (Conformance runner + Ruby/Python parity)
+      - name: Repository validation
         working-directory: development
         run: |
           uv sync --frozen
-          uv run pytest -q
+          uv run python scripts/validate_repository.py
+
+      - name: Tests
+        working-directory: development
+        run: uv run pytest -q

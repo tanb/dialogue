@@ -45,10 +45,6 @@ Actor Identityや署名付きApprovalは重要なセキュリティ拡張だが�
 ## Development validation
 
 ```sh
-ruby development/scripts/validate-repository.rb
-ruby development/tests/knowledge_source_test.rb
-ruby development/tests/knowledge_git_e2e_test.rb
-ruby development/tests/filesystem_adapter_test.rb
-ruby development/tests/filesystem_cli_test.rb
-ruby development/tests/trusted_approval_test.rb
+cd development && uv run python scripts/validate_repository.py
+cd development && uv run pytest
 ```
