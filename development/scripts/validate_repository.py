@@ -91,7 +91,7 @@ def validate_documents():
             p
             for sub in ("docs", "proposals", "changes", "governance")
             for p in glob.glob(
-                os.path.join(ROOT, "development", "knowledge", sub, "*.md")
+                os.path.join(ROOT, "development", "dogfooding", sub, "*.md")
             )
         ]
     )

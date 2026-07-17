@@ -113,5 +113,5 @@ def test_resolves_dialogue_colocated_knowledge_source():
 
     assert result["source"]["url"] == "https://github.com/tanb/dialogue.git"
     assert result["source"]["ref"] == "main"
-    assert result["source"]["document_root"] == "development/knowledge"
+    assert result["source"]["document_root"] == "development/dogfooding"
     assert (REPO_ROOT / result["source"]["document_root"]).is_dir()
