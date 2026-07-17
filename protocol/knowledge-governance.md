@@ -4,12 +4,12 @@ type: state
 title: Knowledge Governance Specification
 status: active
 scope: {project: dialogue, domain: governance, subject: knowledge-governance}
-revision: 4
+revision: 5
 created_at: "2026-07-16T00:00:00+09:00"
-updated_at: "2026-07-16T04:00:43+09:00"
+updated_at: "2026-07-18T04:00:00+09:00"
 created_by: agent:codex
-updated_by: agent:codex
-related: [PROTOCOL-001, STATE-TRUSTED-APPROVAL-001]
+updated_by: agent:claude
+related: [PROTOCOL-001, STATE-TRUSTED-APPROVAL-001, PROPOSAL-0017, CHANGE-0017]
 canonical_for: dialogue/governance/knowledge-governance
 owners: ["person:project-owner"]
 extensions: {document_kind: specification, version: 0.2.0, created_time_precision: date}
@@ -126,6 +126,28 @@ status: active
 Registry の優先順位規則は明示しなければならない。複数登録が同じ対象へ同順位で一致し、共同承認か単独承認か判定できない場合は Authority ambiguity とする。
 
 [Trusted Approval](trusted-approval.md) profileを採用する場合だけ、Human ActorのIdentity BindingとApproval Digestを追加要件とする。
+
+### 5.1 Bootstrap 最小構成
+
+各 Authority Registry は、初期化時に少なくとも次の二つを定義しなければならない。
+
+1. **Human Authority** を一つ以上。対象 scope の意味上の最終決定者であり、`approve_semantic_change` と `change_governance`、および必要な変更クラスを持つ。
+2. **委任エージェント役割** を一つ。既定はベンダー中立とし、`actor_ref` に `agent:*` を用いる。許可操作は `propose`・`update_state` 等に限り、変更クラスは C0–C3、C3 の適用には Human Authority の Approval を必須とし、C4 と `change_governance` を含めてはならない。
+
+エージェントの権限は「役割」に束ね、実装名（`agent:codex`、`agent:claude` 等）ごとに分けない。個々のエージェントの行為は Change Record の `created_by`/`applied_by` で監査する。より強い保証が必要な運用では、`agent:*` を個別の Identity Binding と actor 固有 authority で上書きしてよい（opt-in）。
+
+### 5.2 未登録アクターの安全既定
+
+authority に一致しないアクターは、既定で `read`・`search`・`propose` のみ行える。`update_state`、`approve`、および C1 以上の適用には、一致する有効な authority を必須とする。提案は Human 承認待ちの下書きにすぎないため、事前登録なしに許可してよい。これにより系は未登録アクターに対して fail-closed（意味変更を止める）でありながら、提案経路を塞がない。
+
+### 5.3 Authority gap の検出
+
+安全既定は系を止めないが、同時に「登録漏れ」を不可視にする。Knowledge Curator（§4.5）は、governed 文書に現れるアクター（`created_by`・`updated_by`・`applied_by`・`proposed_by`・`approvals[].actor_ref`）を Authority Registry と機械的に突合し、Authority gap を検出・提示しなければならない。
+
+- **hard gap**: C3 または C4 の Change Record／Proposal を、対応する有効な Human Authority に一致しないアクターが承認している。承認の穴は来歴(provenance)を汚すため fail-closed とし、当該変更を正本として信頼せず停止・エスカレーションする（F11、F12、F16）。
+- **soft gap**: いずれの有効 authority にも一致しないアクターが governed 文書に現れる。これは停止せず、保守項目として人間へ提示する。
+
+この突合は CI の有無に依存してはならない。Agent Skill が読み書きおよび保守の各時点で実行できる、決定的な検査として提供する。
 
 ## 6. 操作
 

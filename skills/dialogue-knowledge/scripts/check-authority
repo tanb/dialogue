@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Reconcile the actors that appear in a Knowledge Repository against its
+Authority Registry, and report Authority gaps.
+
+This exists so that "forgot to register an actor" never stays invisible. The
+safe default keeps unregistered actors to read/search/propose, which means the
+system never blocks, but that also hides the omission. This checker surfaces it.
+
+Two gap classes are reported (JSON to stdout):
+
+- ``hard``: a C3/C4 Change Record or Proposal was approved by an actor that is
+  not covered by an ACTIVE Human Authority with the right operation and change
+  class. A human-approval hole corrupts provenance, so this is fail-closed:
+  exit code 2. Callers (the Skill, a project's own checks) must stop and
+  escalate rather than trust the change.
+- ``soft``: an actor appears in the governed documents (created_by, updated_by,
+  applied_by, proposed_by, approvals) but matches no active authority at all.
+  Not blocking; surfaced for human review as a maintenance item.
+
+A registry authority whose ``actor_ref`` ends with ``:*`` (e.g. ``agent:*``)
+matches any actor of that type. This is how a single vendor-neutral delegated
+agent authority covers every agent without per-agent registration.
+
+Requires PyYAML (`pip install pyyaml`).
+"""
+
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import os
+import re
+import sys
+
+import yaml
+
+FRONT_MATTER_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.DOTALL)
+SEMANTIC_CLASSES = {"C3", "C4"}
+
+
+def _front_matter(path):
+    with open(path, encoding="utf-8") as handle:
+        match = FRONT_MATTER_RE.match(handle.read())
+    if not match:
+        return None
+    try:
+        return yaml.safe_load(match.group(1))
+    except yaml.YAMLError:
+        return None
+
+
+def _actor_matches(authority_actor, actor):
+    """A registry actor_ref matches an actor exactly, or by ``<type>:*``."""
+    if not authority_actor or not actor:
+        return False
+    if authority_actor == actor:
+        return True
+    if authority_actor.endswith(":*"):
+        return actor.startswith(authority_actor[:-1])
+    return False
+
+
+def _active_authorities(docs):
+    authorities = []
+    for meta in docs:
+        if meta.get("type") != "authority_registry":
+            continue
+        for authority in meta.get("authorities", []) or []:
+            if authority.get("status", "active") == "active":
+                authorities.append(authority)
+    return authorities
+
+
+def _covered(authorities, actor):
+    return any(_actor_matches(a.get("actor_ref", ""), actor) for a in authorities)
+
+
+def _approver_ok(authorities, actor, change_class):
+    needed = "change_governance" if change_class == "C4" else "approve_semantic_change"
+    for a in authorities:
+        if a.get("role") != "human_authority":
+            continue
+        if not _actor_matches(a.get("actor_ref", ""), actor):
+            continue
+        operations = a.get("operations", []) or []
+        if needed not in operations and "approve" not in operations:
+            continue
+        if change_class not in (a.get("change_classes", []) or []):
+            continue
+        return True
+    return False
+
+
+def _actors_in(meta):
+    """Every actor_ref that appears in a governed document's provenance."""
+    actors = set()
+    for key in ("created_by", "updated_by", "applied_by", "proposed_by"):
+        value = meta.get(key)
+        if isinstance(value, str):
+            actors.add(value)
+    for approval in _approvals(meta):
+        actor = approval.get("actor_ref")
+        if isinstance(actor, str):
+            actors.add(actor)
+    return actors
+
+
+def _approvals(meta):
+    approvals = meta.get("approvals")
+    if isinstance(approvals, list):
+        return [a for a in approvals if isinstance(a, dict)]
+    # proposals carry approvals under extensions in this repository's convention
+    ext = meta.get("extensions")
+    if isinstance(ext, dict) and isinstance(ext.get("approvals"), list):
+        return [a for a in ext["approvals"] if isinstance(a, dict)]
+    return []
+
+
+def check(document_root):
+    document_root = os.path.abspath(document_root)
+    if not os.path.isdir(document_root):
+        raise NotADirectoryError(document_root)
+
+    docs = []
+    for path in sorted(glob.glob(os.path.join(document_root, "**", "*.md"), recursive=True)):
+        meta = _front_matter(path)
+        if isinstance(meta, dict) and meta.get("type"):
+            docs.append((os.path.relpath(path, document_root), meta))
+
+    metas = [meta for _, meta in docs]
+    authorities = _active_authorities(metas)
+
+    hard_gaps = []
+    soft_seen = set()
+    soft_gaps = []
+
+    for rel, meta in docs:
+        change_class = meta.get("change_class")
+        if meta.get("type") in ("change_record", "proposal") and change_class in SEMANTIC_CLASSES:
+            for approval in _approvals(meta):
+                actor = approval.get("actor_ref")
+                if not isinstance(actor, str):
+                    continue
+                if not _approver_ok(authorities, actor, change_class):
+                    hard_gaps.append(
+                        {
+                            "actor_ref": actor,
+                            "document": rel,
+                            "change_class": change_class,
+                            "reason": "approver is not an active Human Authority with the required operation and change class",
+                        }
+                    )
+        for actor in _actors_in(meta):
+            if _covered(authorities, actor):
+                continue
+            if actor in soft_seen:
+                continue
+            soft_seen.add(actor)
+            soft_gaps.append(
+                {
+                    "actor_ref": actor,
+                    "first_seen": rel,
+                    "reason": "actor appears in governed documents but matches no active authority",
+                }
+            )
+
+    outcome = "authority_gap" if hard_gaps else ("unregistered_actors" if soft_gaps else "clean")
+    return {
+        "outcome": outcome,
+        "document_root": document_root,
+        "documents_scanned": len(docs),
+        "active_authorities": len(authorities),
+        "hard_gaps": hard_gaps,
+        "soft_gaps": soft_gaps,
+    }
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(add_help=True)
+    parser.add_argument("--document-root", default=os.getcwd())
+    args = parser.parse_args(argv)
+
+    try:
+        result = check(args.document_root)
+    except (NotADirectoryError, OSError) as error:
+        print(json.dumps({"outcome": "error", "error": str(error)}, indent=2), file=sys.stderr)
+        return 2
+
+    stream = sys.stderr if result["hard_gaps"] else sys.stdout
+    print(json.dumps(result, indent=2), file=stream)
+    return 2 if result["hard_gaps"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

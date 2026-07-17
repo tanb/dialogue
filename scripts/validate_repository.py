@@ -219,6 +219,37 @@ def validate_skills():
     print(f"{len(paths)} skills validated")
 
 
+def validate_authority():
+    """Dogfood the shipped Authority gap checker against our own Knowledge root.
+
+    Uses the same product artifact users run (skills/.../check-authority) so
+    Dialogue's own registry is held to the invariant it ships.
+    """
+    checker = os.path.join(
+        ROOT, "skills", "dialogue-knowledge", "scripts", "check-authority"
+    )
+    document_root = os.path.join(ROOT, "dogfooding")
+    result = subprocess.run(
+        [sys.executable, checker, "--document-root", document_root],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        raise ValidationError(
+            "authority gap detected (C3/C4 approved by unregistered Human Authority):\n"
+            + (result.stdout or result.stderr)
+        )
+    data = json.loads(result.stdout or "{}")
+    soft = data.get("soft_gaps", [])
+    print(
+        f"authority registry reconciled; {data.get('active_authorities', 0)} "
+        f"active authorities, {len(soft)} soft gap(s)"
+    )
+    for gap in soft:
+        print(f"  soft gap: {gap['actor_ref']} (first seen {gap['first_seen']})")
+
+
 def main():
     try:
         validate_schemas()
@@ -226,6 +257,7 @@ def main():
         validate_markdown_links()
         validate_cases()
         validate_skills()
+        validate_authority()
     except ValidationError as error:
         print(str(error), file=sys.stderr)
         return 1
