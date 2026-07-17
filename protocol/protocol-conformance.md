@@ -16,7 +16,6 @@ related:
   - PROTOCOL-001
   - GOVERNANCE-001
   - STATE-TRUSTED-APPROVAL-001
-  - CHANGE-0011
 canonical_for: dialogue/governance/protocol-conformance
 owners:
   - person:project-owner

@@ -108,10 +108,9 @@ def test_rejects_unknown_source_field(tmp_path):
     assert "unknown source fields" in error["error"]
 
 
-def test_resolves_dialogue_colocated_knowledge_source():
+def test_resolves_dialogue_separate_knowledge_source():
     result = _run_resolver(REPO_ROOT)
 
-    assert result["source"]["url"] == "https://github.com/tanb/dialogue.git"
+    assert result["source"]["url"] == "https://github.com/tanb/dialogue-dogfooding.git"
     assert result["source"]["ref"] == "main"
-    assert result["source"]["document_root"] == "dogfooding"
-    assert (REPO_ROOT / result["source"]["document_root"]).is_dir()
+    assert result["source"]["document_root"] == "."

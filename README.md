@@ -48,11 +48,12 @@ npx skills add tanb/dialogue
 - [skills/](skills/): 配布する Agent Skill（`dialogue-knowledge`）
 - [protocol/](protocol/): Knowledge Governance と Knowledge Management Protocol の仕様
 - [schemas/](schemas/): `.dialogue.yml` と管理文書の JSON Schema
-- [templates/](templates/): 導入用 `.dialogue.yml` テンプレート
-- [dogfooding/](dogfooding/): Dialogue 自身の自己ホスティング Knowledge root（設計知識・Proposal・Change Record）
+- [templates/](templates/): 導入用 `.dialogue.yml` テンプレートと Authority Registry テンプレート
 - [scripts/](scripts/) / [tests/](tests/): 検証スクリプトと pytest
 
-配布境界は `.claude-plugin/`（plugin manifest）が宣言する。`skills/` `protocol/` `schemas/` `templates/` が配布物、`dogfooding/` `scripts/` `tests/` は内部資産。
+配布境界は `.claude-plugin/`（plugin manifest）が宣言する。`skills/` `protocol/` `schemas/` `templates/` が配布物、`scripts/` `tests/` は内部資産。
+
+Dialogue 自身の Knowledge（設計知識・Proposal・Change Record・Authority Registry）は、製品リポジトリに含めず独立した Private Knowledge Repository [tanb/dialogue-dogfooding](https://github.com/tanb/dialogue-dogfooding) に置き、`.dialogue.yml` がそこを指す。これにより配布物へ内部の統治インスタンスが混入せず、Dialogue の主用途（独立 Knowledge Repository）そのものを Dogfooding する。メンテナは `python3 skills/dialogue-knowledge/scripts/check-authority --document-root <checkout>` でその Knowledge を検証する。
 
 ## Product entry points
 
