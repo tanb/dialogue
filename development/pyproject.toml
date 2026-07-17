@@ -1,0 +1,20 @@
+[project]
+name = "dialogue-development"
+version = "0.1.0"
+description = "Dialogue の検証・実験環境。Conformance ランナーやツールの参照実装を uv で再現可能にする。"
+requires-python = ">=3.11"
+dependencies = [
+    "pyyaml>=6.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["*_test.py", "test_*.py"]
+
+[tool.uv]
+package = false

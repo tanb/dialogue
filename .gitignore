@@ -1,3 +1,9 @@
 .dialogue.lock
 .dialogue-transaction.json
 *.tmp-*
+
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/

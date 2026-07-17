@@ -38,8 +38,17 @@ Resolveケースは`selected_id`、Apply成功ケースは`after_revision`も検
 
 ## Run
 
+Conformance YAML は言語中立の契約であり、ランナー言語はその実装詳細である。段階移植のあいだ Ruby 版と Python 版を並走させ、同一の PASS 判定に到達することを検証する。
+
 ```sh
+# Ruby 版ランナー
 ruby development/scripts/check-conformance.rb
+
+# Python 版ランナー（uv で再現可能な環境）
+cd development && uv run python scripts/check_conformance.py
+
+# パリティ検証（両ランナーの PASS 集合一致）を含む pytest
+cd development && uv run pytest -q
 ```
 
 Adapter実装は同じケースをBackend固有テストへ変換してよい。ただし、入力の意味と期待結果を弱めてはならない。

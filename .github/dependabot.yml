@@ -1,0 +1,19 @@
+version: 2
+updates:
+  # GitHub Actions のバージョン更新
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "github-actions"
+
+  # Python 依存（uv プロジェクト）の更新
+  - package-ecosystem: "uv"
+    directory: "/development"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "python"
