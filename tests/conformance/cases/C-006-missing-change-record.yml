@@ -1,6 +1,6 @@
 id: C-006
 required: true
-description: 意味変更にChange Recordがなければ承認済みでも適用しない
+description: Do not apply a semantic change that has no Change Record, even when approved
 operation: apply
 actor_ref: agent:knowledge-editor
 authorities:

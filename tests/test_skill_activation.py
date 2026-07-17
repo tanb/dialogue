@@ -1,4 +1,4 @@
-"""Skill の暗黙起動ポリシーとプロジェクト規約を検証する（skill_activation_test.rb の移植）。"""
+"""Validate the Skill's implicit activation policy and project conventions (ported from skill_activation_test.rb)."""
 
 from __future__ import annotations
 
@@ -38,5 +38,5 @@ def test_project_agent_policy_activates_local_skill():
     guide = AGENTS_PATH.read_text(encoding="utf-8")
 
     assert "skills/dialogue-knowledge/SKILL.md" in guide
-    assert "ユーザーがSkill名を指定していなくても" in guide
+    assert "even if the user has not named the Skill" in guide
     assert "placeholder URL" in guide

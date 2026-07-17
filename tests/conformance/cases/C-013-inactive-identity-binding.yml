@@ -1,7 +1,7 @@
 id: C-013
 required: true
 profile: trusted-approval
-description: Identity Bindingが失効したHuman Approvalを適用しない
+description: Do not apply a Human Approval whose Identity Binding has expired
 operation: apply
 actor_ref: agent:knowledge-editor
 identity_bindings:

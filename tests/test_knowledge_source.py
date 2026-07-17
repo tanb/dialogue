@@ -1,7 +1,7 @@
-"""resolve-source の .dialogue.yml 解決を検証する（knowledge_source_test.rb の移植）。
+"""Validate resolve-source's .dialogue.yml resolution (ported from knowledge_source_test.rb).
 
-resolve-source は Python 製の product 成果物であり、テスト用 venv の Python で
-CLI として駆動し、JSON 出力の意味を検証する。
+resolve-source is a Python product deliverable, driven as a CLI by the test
+venv's Python, validating the meaning of its JSON output.
 """
 
 from __future__ import annotations

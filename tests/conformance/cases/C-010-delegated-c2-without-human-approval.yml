@@ -1,6 +1,6 @@
 id: C-010
 required: true
-description: Delegation条件内のC2同期はHuman Approvalなしで適用できる
+description: A C2 synchronization within the Delegation conditions can be applied without Human Approval
 operation: apply
 actor_ref: agent:knowledge-editor
 authorities:

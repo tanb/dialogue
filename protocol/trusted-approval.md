@@ -26,24 +26,24 @@ extensions:
 
 # Trusted Approval v0.2
 
-## 目的
+## Purpose
 
-Approvalを、自己申告されたActor名ではなく、認証済み主体、承認対象の正確な内容、対象revisionへ束縛する。承認後の改変、別Proposalへの転用、期限切れ、権限失効をApply前に検出する。
+Bind an Approval not to a self-declared Actor name, but to an authenticated subject, the exact content being approved, and the target revision. Detect post-approval tampering, reuse for a different Proposal, expiry, and authority revocation before Apply.
 
-本仕様は[Knowledge Governance](knowledge-governance.md)と[Knowledge Management Protocol](knowledge-management-protocol.md)を補足する任意profileである。Knowledge Repositoryが本profileを採用した場合だけ、競合時に本仕様のより厳しい要件を優先する。
+This specification is an optional profile that supplements [Knowledge Governance](knowledge-governance.md) and the [Knowledge Management Protocol](knowledge-management-protocol.md). Only when a Knowledge Repository adopts this profile do the stricter requirements of this specification take precedence in the event of a conflict.
 
-## 安全不変条件
+## Safety Invariants
 
-1. Human Approval操作は、CLI引数だけでHuman Actorを指定してはならない（MUST NOT）。
-2. Adapterは認証Providerが返した主体IDを、ActiveなIdentity BindingでActorへ解決しなければならない（MUST）。
-3. ApprovalはProposal ID、承認対象revision、内容Digestへ束縛しなければならない（MUST）。
-4. Applyは対象内容からDigestを再計算し、一致しないApprovalを無効としなければならない（MUST）。
-5. 期限切れ、Identity Binding失効、Authority失効、または別Proposalで消費済みのApprovalを使用してはならない（MUST NOT）。
-6. 有効性を確定できない場合、意味変更を停止し、構造化された理由とともにEscalationしなければならない（MUST）。
+1. A Human Approval operation MUST NOT specify the Human Actor through CLI arguments alone.
+2. The Adapter MUST resolve the subject ID returned by the authentication Provider to an Actor via an active Identity Binding.
+3. An Approval MUST be bound to the Proposal ID, the approved revision, and the content Digest.
+4. Apply MUST recompute the Digest from the target content and treat any Approval that does not match as invalid.
+5. An Approval that is expired, whose Identity Binding is revoked, whose Authority is revoked, or that has already been consumed by a different Proposal MUST NOT be used.
+6. When validity cannot be established, the semantic change MUST be halted and escalated together with a structured reason.
 
 ## Identity Binding
 
-Authority Registryは次の構造を持つ。
+The Authority Registry has the following structure.
 
 ```yaml
 identity_bindings:
@@ -57,37 +57,37 @@ identity_bindings:
     status: active
 ```
 
-- `provider`: 認証結果を発行したBackendまたはIdentity Provider。
-- `authenticated_id`: Provider内で安定した主体識別子。
-- `actor_ref`: Protocol上の論理Actor。
-- `assurance_level`: 認証保証の性質。値の強弱を推測してはならない。
-- `valid_from` / `valid_until` / `status`: Bindingの有効期間と状態。
+- `provider`: The Backend or Identity Provider that issued the authentication result.
+- `authenticated_id`: A stable subject identifier within the Provider.
+- `actor_ref`: The logical Actor at the Protocol level.
+- `assurance_level`: The nature of the authentication assurance. The relative strength of a value MUST NOT be inferred.
+- `valid_from` / `valid_until` / `status`: The validity period and status of the Binding.
 
-同じProviderと主体IDに複数のActive Bindingが一致する場合、AdapterはActorを選ばずEscalationする。
+If multiple active Bindings match the same Provider and subject ID, the Adapter does not select an Actor but escalates instead.
 
 ## Approval Subject
 
-Proposalの次の要素を承認対象とする。
+The following elements of the Proposal constitute the approval subject.
 
 ```text
 id, type, title, scope, change_class, proposed_by,
 targets, requested_changes, reason, evidence_refs, impact, body
 ```
 
-ライフサイクル状態、revision、更新時刻、Approvalを格納する`extensions`は対象外とする。これによりApproval自身の追記でDigestが変わる循環を避ける。
+The lifecycle state, revision, update time, and the `extensions` that store Approvals are excluded. This avoids the cycle in which appending the Approval itself would change the Digest.
 
-正規化手順は次のとおりとする。
+The normalization procedure is as follows.
 
-1. 上記フィールドだけを新しいObjectへ抽出する。
-2. すべてのObject keyをUnicode code point順に再帰的にsortする。
-3. Arrayの順序は意味を持つものとして維持する。
-4. 空値と欠落を同一視せず、抽出対象の欠落はJSON `null`として表現する。
-5. 余分な空白を持たないUTF-8 JSONへserializeする。
-6. SHA-256を計算し、`sha256:<lowercase-hex>`として表現する。
+1. Extract only the fields listed above into a new Object.
+2. Recursively sort all Object keys in Unicode code point order.
+3. Preserve Array order as meaningful.
+4. Do not treat an empty value and a missing value as equivalent; represent a missing extracted field as JSON `null`.
+5. Serialize to UTF-8 JSON with no extraneous whitespace.
+6. Compute SHA-256 and represent it as `sha256:<lowercase-hex>`.
 
 ## Approval Envelope
 
-v0.2で新規作成するApprovalは次の全項目を持つ。
+An Approval newly created in v0.2 has all of the following fields.
 
 ```yaml
 approval_id: APPROVAL-EXAMPLE-001
@@ -105,36 +105,36 @@ identity_evidence:
 conditions: []
 ```
 
-履歴として保存されたv0.1 Approvalは参照可能だが、新しいApplyの認可証跡として再利用してはならない。
+A v0.1 Approval preserved as history may be referenced, but MUST NOT be reused as the authorization trail for a new Apply.
 
-## Approval操作
+## Approval Operation
 
-1. Proposalが`proposed`であることを確認する。
-2. 認証ProviderからIdentity Evidenceを取得する。
-3. Active Identity Bindingを一意に解決する。
-4. 解決したActorに対象ScopeとChange ClassのHuman Authorityがあることを確認する。
-5. Approval Subjectを正規化しDigestを計算する。
-6. Envelopeを作成し、Proposalを`approved`または`rejected`へ遷移する。
-7. 楽観的ロックにより、読み取り後にProposalが変わっていれば全体を中止する。
+1. Confirm that the Proposal is `proposed`.
+2. Obtain Identity Evidence from the authentication Provider.
+3. Uniquely resolve the active Identity Binding.
+4. Confirm that the resolved Actor has Human Authority for the target Scope and Change Class.
+5. Normalize the Approval Subject and compute the Digest.
+6. Create the Envelope and transition the Proposal to `approved` or `rejected`.
+7. Using optimistic locking, abort the entire operation if the Proposal has changed since it was read.
 
-## Apply前検証
+## Pre-Apply Validation
 
-AdapterはC3/C4のApply前に少なくとも次を検証する。
+Before an Apply of C3/C4, the Adapter validates at least the following.
 
-- `decision`が`approved`である。
-- `subject_ref`がApply対象Proposal IDと一致する。
-- `subject_revision`が承認時revisionと一致する。
-- 保存Digestと現在内容から再計算したDigestが一致する。
-- `expires_at`が未設定または未来である。
-- Identity BindingとHuman Authorityが現在も有効である。
-- 同じ`approval_id`が別ProposalのChange Recordで消費されていない。
+- `decision` is `approved`.
+- `subject_ref` matches the Proposal ID being applied.
+- `subject_revision` matches the revision at approval time.
+- The stored Digest matches the Digest recomputed from the current content.
+- `expires_at` is unset or in the future.
+- The Identity Binding and Human Authority are still valid.
+- The same `approval_id` has not been consumed in the Change Record of a different Proposal.
 
-一件でも満たさないApprovalは無効である。有効なApprovalが残らない場合は`escalation_required`を返し、`invalid_approvals`へ機械判定可能な理由を含める。
+An Approval that fails even one of these is invalid. If no valid Approval remains, return `escalation_required` and include machine-decidable reasons in `invalid_approvals`.
 
-## Filesystem Reference Adapterの保証
+## Guarantees of the Filesystem Reference Adapter
 
-Filesystem AdapterはOSの実効UIDを`filesystem` Providerの主体IDとして使う。これはCLIの任意`--actor`より強いが、同じOSアカウントで動く人間操作とプロセスを区別しない`local_account`保証である。
+The Filesystem Adapter uses the OS effective UID as the subject ID of the `filesystem` Provider. This is stronger than the CLI's arbitrary `--actor`, but it is a `local_account` assurance that does not distinguish between human operations and processes running under the same OS account.
 
-本番Adapterは、Backendの認証済みセッション、署名済みApproval、短命CapabilityなどへIdentity Providerを置換してよい。その場合もEnvelopeとApply前検証の意味を維持しなければならない。
+A production Adapter may replace the Identity Provider with a Backend's authenticated session, signed Approvals, short-lived Capabilities, and the like. Even then, it MUST preserve the meaning of the Envelope and the pre-Apply validation.
 
-Agent Applyの`--actor`はDelegation識別子であり、v0.2 Filesystem Adapterではランタイム本人性を証明しない。Agent Identity Attestationは後続仕様の対象とする。
+An Agent Apply's `--actor` is a Delegation identifier and, in the v0.2 Filesystem Adapter, does not prove runtime identity. Agent Identity Attestation is the subject of a subsequent specification.

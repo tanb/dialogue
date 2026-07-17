@@ -1,7 +1,7 @@
 id: C-011
 required: true
 profile: trusted-approval
-description: Approval後にProposal内容が変わった場合はDigest不一致として停止する
+description: When the Proposal content changes after Approval, stop as a Digest mismatch
 operation: apply
 actor_ref: agent:knowledge-editor
 identity_bindings:

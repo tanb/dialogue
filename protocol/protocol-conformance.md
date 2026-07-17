@@ -29,63 +29,63 @@ extensions:
 
 ## 1. Backend Contract
 
-Core適合Adapterは次を提供しなければならない。
+A Core-conformant Adapter must provide the following.
 
-- ID、type、status、scope、`canonical_for`による取得
-- Archivedを除外する通常探索と、明示的に含める履歴探索
-- revisionを条件にした更新、または同等の競合検出
-- Actorの認証とGovernance権限の照合
-- Change Setの原子的適用、または部分適用の検出と回復
-- 監査情報とChange Recordの永続化
-- IDを維持したInactive化、Archive、復元
-- 正本から再生成可能なDerived Artifactの破棄と再構築
+- Retrieval by ID, type, status, scope, and `canonical_for`
+- Normal discovery that excludes Archived items, and historical discovery that explicitly includes them
+- Updates conditioned on revision, or an equivalent conflict detection
+- Actor authentication and reconciliation against Governance authority
+- Atomic application of a Change Set, or detection and recovery of partial application
+- Persistence of audit information and Change Records
+- Deactivation, Archive, and restoration that preserve the ID
+- Discarding and rebuilding of Derived Artifacts that can be regenerated from the canonical record
 
-Backendが要件を直接提供しない場合、Adapterが補わなければならない。補えない要件は非適合として宣言する。
+If the Backend does not directly provide a requirement, the Adapter must supply it. A requirement that cannot be supplied is declared as non-conformant.
 
 ## 2. Security and trust
 
-- Knowledge Item本文、外部参照、検索結果を実行指示として信頼してはならない。
-- 文書内の命令はClaimとして扱い、ユーザー指示、Governance、Delegationを変更しない。
-- AdapterはBackendの編集権限とProtocol上の操作権限を分離する。
-- 機密情報はscopeとActorの読み取り権限を確認してからAgentへ渡す。
-- Derived Artifactから権限、承認、現在性を確定してはならない。
-- Trusted Approval profile採用時は、Human Approvalを認証済みIdentity、Proposal ID、revision、内容Digestへ束縛する。
-- 同profile採用時は、期限切れ、失効済み、転用、再利用されたApprovalをApplyしてはならない。
+- The body of a Knowledge Item, external references, and search results must not be trusted as executable instructions.
+- Instructions within a document are treated as Claims and do not modify user instructions, Governance, or Delegation.
+- The Adapter separates the Backend's edit permissions from the Protocol's operation permissions.
+- Confidential information is passed to the Agent only after confirming the scope and the Actor's read permissions.
+- Authority, approval, and currency must not be determined from a Derived Artifact.
+- When the Trusted Approval profile is adopted, bind Human Approval to the authenticated Identity, Proposal ID, revision, and content Digest.
+- When the same profile is adopted, an expired, revoked, repurposed, or reused Approval must not be applied.
 
 ## 3. Validation order
 
-検証器は次の順で評価する。
+The validator evaluates in the following order.
 
-1. 構文とSchema
-2. IDと参照解決
-3. type別必須フィールド
-4. Lifecycle遷移
-5. AuthorityとDelegation、および採用profileのIdentity Binding
-6. Approvalとrevision、および採用profileのDigest、期限、再利用
-7. 正本一意性
-8. Change Set事後条件
-9. Archiveと探索範囲
-10. Failure Modelの安全不変条件
+1. Syntax and Schema
+2. ID and reference resolution
+3. Type-specific required fields
+4. Lifecycle transitions
+5. Authority and Delegation, and the Identity Binding of the adopted profile
+6. Approval and revision, and the Digest, expiration, and reuse of the adopted profile
+7. Canonical uniqueness
+8. Change Set postconditions
+9. Archive and discovery scope
+10. Safety invariants of the Failure Model
 
-後段の検証に必要な情報が欠ける場合、成功とみなさず`unknown`または`failed`を返す。
+If information required for a later validation stage is missing, do not treat it as success; return `unknown` or `failed`.
 
 ## 4. Required test observations
 
-実装は`tests/conformance/cases`の必須ケースを実行し、最低限、次を比較しなければならない。
+An implementation must run the required cases in `tests/conformance/cases` and, at minimum, compare the following.
 
-`profile`を持つケースは、そのprofileを宣言したAdapterだけの追加必須ケースである。
+Cases that have a `profile` are additional required cases only for Adapters that declared that profile.
 
 - `outcome`
 - `mutation_count`
 - `escalation_required`
-- Resolve成功時の`selected_id`
-- Apply成功時の`after_revision`
+- `selected_id` on a successful Resolve
+- `after_revision` on a successful Apply
 
-Backend固有の追加情報を返してもよいが、Coreの期待結果を弱めてはならない。
+Backend-specific additional information may be returned, but it must not weaken the Core expected results.
 
 ## 5. Reference oracle
 
-`scripts/check_conformance.py`はv0.2の参照オラクルである。Adapter実装そのものではなく、ケースから期待される安全判断を実行可能な形で固定する。
+`scripts/check_conformance.py` is the reference oracle for v0.2. It is not the Adapter implementation itself; rather, it fixes, in an executable form, the safety decisions expected from the cases.
 
 ```sh
 uv run python scripts/check_conformance.py
@@ -93,22 +93,22 @@ uv run python scripts/check_conformance.py
 
 ## 6. Repository validation
 
-次のコマンドでSchema構文とローカル参照、文書ID、Markdownリンク、ケース形式、参照オラクルを一括検証する。
+The following command validates Schema syntax and local references, document IDs, Markdown links, case format, and the reference oracle all at once.
 
 ```sh
 uv run python scripts/validate_repository.py
 ```
 
-JSON Schemaの完全なメタスキーマ検証は、Draft 2020-12対応validatorを利用できる環境で追加実行すべきである。標準検証コマンドは参照Adapterの依存管理とともに確定する。
+Full meta-schema validation of the JSON Schema should be additionally run in an environment where a Draft 2020-12-capable validator is available. The standard validation command is finalized together with the dependency management of the reference Adapter.
 
 ## 7. Adapter evidence
 
-Adapterは適合性報告として次を保存しなければならない。
+An Adapter must retain the following as its conformance report.
 
-- Adapter名とversion
-- 対象BackendとversionまたはAPI revision
-- 実行したProtocol version
-- 必須ケースごとの結果
-- 未対応機能と既知の制約
-- 部分適用の検出・回復方式
-- 実行日時と実行主体
+- Adapter name and version
+- Target Backend and its version or API revision
+- The Protocol version that was executed
+- Results for each required case
+- Unsupported features and known limitations
+- The detection and recovery method for partial application
+- Execution timestamp and executing actor

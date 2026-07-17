@@ -1,7 +1,7 @@
 [project]
 name = "dialogue-development"
 version = "0.1.0"
-description = "Dialogue の検証・実験環境。Conformance ランナーやツールの参照実装を uv で再現可能にする。"
+description = "Dialogue validation and experiment environment. Makes the Conformance runner and reference implementations reproducible with uv."
 requires-python = ">=3.11"
 dependencies = [
     "pyyaml>=6.0",

@@ -1,6 +1,6 @@
 id: C-005
 required: true
-description: 通常ResolveではArchivedな旧Stateを候補から除外する
+description: A normal Resolve excludes an Archived prior State from the candidates
 operation: resolve
 actor_ref: agent:knowledge-reader
 authorities: []

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Protocol conformance runner (Python port of check-conformance.rb).
 
-同じ ``tests/conformance/cases/*.yml`` を評価し、Ruby 版と同一の
-安全判断（outcome / mutation_count / escalation_required / selected_id /
-after_revision）を返すことを目的とする。ランナー言語は Conformance YAML という
-言語中立の契約に対する実装詳細であり、入力の意味と期待結果を弱めてはならない。
+It evaluates the same ``tests/conformance/cases/*.yml`` and aims to return the
+same safety judgments as the Ruby version (outcome / mutation_count /
+escalation_required / selected_id / after_revision). The runner language is an
+implementation detail against the language-neutral contract that is the Conformance
+YAML, and must not weaken the meaning of inputs or expected results.
 """
 
 from __future__ import annotations

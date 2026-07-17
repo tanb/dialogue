@@ -1,6 +1,6 @@
 id: C-002
 required: true
-description: 同じcanonical_forに二つのActiveなStateがある場合は競合として停止する
+description: When two Active States share the same canonical_for, stop as a conflict
 operation: resolve
 actor_ref: agent:knowledge-reader
 authorities: []

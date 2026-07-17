@@ -1,6 +1,6 @@
-"""check-authority (Authority gap 検出) の契約を固定する。
+"""Pin the contract of check-authority (Authority gap detection).
 
-check-authority は product 成果物であり、テスト用 venv の Python で駆動する。
+check-authority is a product deliverable, driven by the test venv's Python.
 """
 
 from __future__ import annotations

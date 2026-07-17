@@ -1,4 +1,4 @@
-"""共有 Knowledge の discover→read→edit→push→reload を検証する（knowledge_git_e2e_test.rb の移植）。"""
+"""Validate discover->read->edit->push->reload of shared Knowledge (ported from knowledge_git_e2e_test.rb)."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import pytest
 
 from dialogue_support import RESOLVER, requires_git
 
-pytestmark = pytest.mark.skipif(requires_git, reason="git 未インストール")
+pytestmark = pytest.mark.skipif(requires_git, reason="git not installed")
 
 INITIAL_STATE = (
     "---\n"

@@ -26,34 +26,34 @@ extensions:
 
 # Knowledge Management Protocol v0.2
 
-## 1. 目的
+## 1. Purpose
 
-Knowledge Item の作成、探索、変更、承認、統合、非アクティブ化、Archive、復元を、Knowledge Backend に依存しない操作として定義する。本仕様は論理モデルと事後条件を規定し、保存形式とAPI操作はAdapterへ委ねる。
+This specification defines the creation, discovery, modification, approval, consolidation, deactivation, Archive, and restoration of a Knowledge Item as operations that are independent of the Knowledge Backend. It specifies the logical model and postconditions, delegating the storage format and API operations to the Adapter.
 
-## 2. 適合水準
+## 2. Conformance Levels
 
-- **Core Conformance:** 文書モデル、状態遷移、正本解決、変更適用、安全不変条件を満たす。
-- **Adapter Conformance:** Core操作を特定Backendへ写像し、revision検証、権限、回復、監査を提供する。
-- **Agent Conformance:** Governanceに従って操作を選択し、不明または競合時にエスカレーションする。
+- **Core Conformance:** Satisfies the document model, state transitions, canonical resolution, change application, and safety invariants.
+- **Adapter Conformance:** Maps Core operations onto a specific Backend and provides revision validation, authority, recovery, and auditing.
+- **Agent Conformance:** Selects operations in accordance with Governance and escalates when uncertain or in conflict.
 
-AdapterまたはAgentは、適合する水準と未対応の任意機能を明示しなければならない。
+An Adapter or Agent must state the level it conforms to and any optional features it does not support.
 
-## 3. 表現
+## 3. Representation
 
-Knowledge Item はJSONへ損失なく変換可能な論理オブジェクトとして扱う。Markdown Backendでは、メタデータをYAML front matter、説明内容を本文として表現してよい。
+A Knowledge Item is treated as a logical object that can be losslessly converted to JSON. On a Markdown Backend, metadata may be represented as YAML front matter and the descriptive content as the body.
 
-JSON SchemaはDraft 2020-12を使用する。スキーマの`format`検証を実装がannotationとして扱う場合でも、Protocol検証器は日時形式を別途検証しなければならない。
+JSON Schema uses Draft 2020-12. Even when an implementation treats schema `format` validation as an annotation, the Protocol validator must separately validate date-time formats.
 
-未知の拡張フィールドは`extensions`オブジェクト内へ格納する。Coreフィールドと同名の拡張を定義してはならない。
+Unknown extension fields are stored within the `extensions` object. An extension must not be defined with the same name as a Core field.
 
-## 4. 共通データモデル
+## 4. Common Data Model
 
-すべてのKnowledge Itemは次を持たなければならない。
+Every Knowledge Item must have the following.
 
 ```yaml
 id: STATE-AUTH-001
 type: state
-title: 認証方式
+title: Authentication method
 status: active
 scope:
   project: example
@@ -70,37 +70,37 @@ extensions: {}
 
 ### 4.1 ID
 
-- `id`はRepository内で永続的かつ一意でなければならない。
-- IDを再利用してはならない。
-- Backend上のパスやページ名をIDとして仮定してはならない。
+- `id` must be persistent and unique within the Repository.
+- An ID must not be reused.
+- A path or page name on the Backend must not be assumed to be the ID.
 
 ### 4.2 Scope
 
-`scope`は最低限`project`、`domain`、`subject`を持つ。正本、権限、競合は同一または包含関係にあるscope内で評価する。
+`scope` has at minimum `project`, `domain`, and `subject`. Canonicality, authority, and conflicts are evaluated within scopes that are identical or in a containment relationship.
 
 ### 4.3 Revision
 
-- `revision`は1以上の整数とする。
-- Knowledge Itemの意味またはCoreメタデータを変更するたびに増加させる。
-- 更新要求は`expected_revision`を指定しなければならない。
-- 新規作成要求では`expected_revision: 0`を「同じIDの対象が存在しない」という事前条件として使用する。
-- Adapterは書き込み直前に現在revisionと一致することを検証しなければならない。
+- `revision` is an integer of 1 or greater.
+- Increment it each time the meaning or Core metadata of a Knowledge Item changes.
+- An update request must specify `expected_revision`.
+- A creation request uses `expected_revision: 0` as the precondition that "no target with the same ID exists."
+- The Adapter must validate that the current revision matches immediately before writing.
 
 ### 4.4 Actor reference
 
-Actorは`person:`、`agent:`、`service:`など、種類を含む安定した参照で表す。表示名だけを識別子として使用してはならない。
+An Actor is represented by a stable reference that includes its kind, such as `person:`, `agent:`, or `service:`. A display name alone must not be used as an identifier.
 
 ### 4.5 Related references
 
-`related`は補助参照であり、正本、Evidence、Approval、後継など意味のある関係は専用フィールドで表す。
+`related` is an auxiliary reference; meaningful relationships such as canonical source, Evidence, Approval, and successor are expressed by dedicated fields.
 
 ## 5. Knowledge Item Types
 
 ### 5.1 State
 
-現在または候補状態を表す。
+Represents a current or candidate state.
 
-必須追加フィールド:
+Required additional fields:
 
 ```yaml
 canonical_for: example/authentication/auth-method
@@ -108,13 +108,13 @@ owners:
   - person:alice
 ```
 
-同じ`canonical_for`に複数のActiveなStateが存在してはならない。
+Multiple Active States must not exist for the same `canonical_for`.
 
 ### 5.2 Proposal
 
-意味変更の候補を表す。Proposalは現在状態として使用してはならない。
+Represents a candidate for a semantic change. A Proposal must not be used as a current state.
 
-必須追加フィールド:
+Required additional fields:
 
 ```yaml
 change_class: C3
@@ -127,17 +127,17 @@ requested_changes:
   - field: content.auth_method
     before: jwt
     after: session
-reason: 運用要件の変更
+reason: Change in operational requirements
 evidence_refs:
   - EVIDENCE-SECURITY-001
-impact: 認証APIとクライアント実装を変更する
+impact: Changes the authentication API and client implementation
 ```
 
 ### 5.3 Change Record
 
-意味変更の決定、適用、結果を追跡する。Gitコミット履歴で代替してはならない。[Trusted Approval](trusted-approval.md) profile採用時は、その追加要件にも従う。
+Tracks the decision, application, and outcome of a semantic change. It must not be substituted by Git commit history. When the [Trusted Approval](trusted-approval.md) profile is adopted, its additional requirements must also be followed.
 
-必須追加フィールド:
+Required additional fields:
 ```yaml
 change_set_id: CHANGESET-001
 proposal_ref: PROPOSAL-AUTH-001
@@ -155,18 +155,18 @@ targets:
     before_revision: 3
     after_revision: 4
     result: applied
-reason: 運用要件の変更
+reason: Change in operational requirements
 applied_at: 2026-07-16T11:05:00+09:00
 applied_by: agent:knowledge-editor
 ```
 
-`status: applied`となったChange Recordの決定内容を上書きしてはならない。訂正は新しいChange Recordで行う。
+The decided content of a Change Record that has reached `status: applied` must not be overwritten. Corrections are made with a new Change Record.
 
 ### 5.4 Authority Registry
 
-Human AuthorityとDelegationを表す。Registryの変更はC4として扱う。
+Represents Human Authority and Delegation. A change to the Registry is treated as C4.
 
-必須追加フィールド:
+Required additional fields:
 
 ```yaml
 registry_for: example
@@ -192,7 +192,7 @@ authorities:
 
 ## 6. Lifecycle
 
-許可する主要状態遷移は次のとおりとする。
+The permitted primary state transitions are as follows.
 
 ```text
 State:
@@ -214,63 +214,63 @@ Authority Registry:
   draft → proposed → active → superseded → archived
 ```
 
-任意の状態から`archived`へ直接移動してはならない。削除はLifecycle操作ではなく、別途定義された保持ポリシーに従う管理操作とする。
+Moving directly to `archived` from any arbitrary state must not be allowed. Deletion is not a Lifecycle operation; it is an administrative operation governed by a separately defined retention policy.
 
 ## 7. Core Operations
 
 ### 7.1 Resolve
 
-対象、scope、時点を入力し、現在の正本と根拠を返す。
+Takes a target, scope, and point in time as input and returns the current canonical record and its basis.
 
-1. scopeに一致するAuthority Registryと正本規則を取得する。
-2. `canonical_for`、type、statusで候補を絞る。
-3. 通常探索ではArchivedを除外する。
-4. Active候補の一意性を検証する。
-5. Change Recordとrevisionを照合する。
-6. 一意なら`resolved`、競合なら`conflict`、不足なら`unknown`を返す。
+1. Retrieve the Authority Registry and canonical rules matching the scope.
+2. Narrow candidates by `canonical_for`, type, and status.
+3. Exclude Archived items in normal discovery.
+4. Validate the uniqueness of the Active candidate.
+5. Reconcile against Change Records and revisions.
+6. Return `resolved` if unique, `conflict` if in conflict, and `unknown` if insufficient.
 
-検索結果が空であることだけを理由に`unknown`を`not_exists`へ変換してはならない。
+An `unknown` must not be converted to `not_exists` solely on the basis that the search result is empty.
 
 ### 7.2 Propose
 
-変更クラス、対象action、対象revision、変更前後、理由、Evidence、影響を記録したProposalを作成する。既存対象のC1以上では現在revisionを必須とし、新規作成では`action: create`と`expected_revision: 0`を指定する。
+Creates a Proposal that records the change class, target action, target revision, before-and-after values, reason, Evidence, and impact. For C1 or higher on an existing target, the current revision is required; for a new creation, specify `action: create` and `expected_revision: 0`.
 
 ### 7.3 Review and Approve
 
-Governanceに従ってReviewerとHuman Authorityを解決する。Approvalは対象Proposalのrevisionを固定しなければならない。Approval後にProposalが変更された場合、再承認を要求する。
+Resolve the Reviewer and Human Authority in accordance with Governance. An Approval must fix the revision of the target Proposal. If the Proposal is modified after Approval, re-approval is required.
 
 ### 7.4 Apply
 
-適用は次の順序で行う。
+Application proceeds in the following order.
 
-1. ActorのDelegationと変更クラスを再検証する。
-2. Proposal、Approval、対象revisionを再検証する。Createでは同じIDが存在しないことを検証する。
-3. 競合、重複正本、壊れた参照を検査する。
-4. Change Recordを`approved`として準備する。
-5. StateとChange Recordを一つのChange Setとして更新する。
-6. revision、状態遷移、正本一意性、参照を事後検証する。
-7. 成功時はChange Recordを`applied`、失敗時は`failed`として結果を残す。
+1. Re-validate the Actor's Delegation and the change class.
+2. Re-validate the Proposal, Approval, and target revision. For Create, validate that the same ID does not exist.
+3. Inspect for conflicts, duplicate canonical records, and broken references.
+4. Prepare the Change Record as `approved`.
+5. Update the State and Change Record as a single Change Set.
+6. Post-validate revisions, state transitions, canonical uniqueness, and references.
+7. On success, leave the Change Record as `applied`; on failure, as `failed`.
 
-Backendが原子的更新を提供しない場合、Adapterはtransaction markerを作成し、部分適用を検出・回復できなければならない。
+If the Backend does not provide atomic updates, the Adapter must create a transaction marker and be able to detect and recover from partial application.
 
 ### 7.5 Consolidate
 
-Duplicate候補を比較し、残す正本、移動する内容、置換する独立記述、更新する参照をProposalとして提示する。意味を変える統合はC3とする。
+Compare Duplicate candidates and present, as a Proposal, the canonical record to keep, the content to move, the independent descriptions to replace, and the references to update. A consolidation that changes meaning is C3.
 
 ### 7.6 Deactivate and Archive
 
-- 年齢だけを根拠にInactiveまたはArchivedへ移行してはならない。
-- 利用状況、後継、未完了参照、保持要件、復元方法を確認する。
-- Archive後もID、来歴、Change Record、後継参照を解決可能にする。
-- 通常の検索インデックスから除外し、履歴検索では明示的に含められるようにする。
+- A transition to Inactive or Archived must not be made on the basis of age alone.
+- Confirm usage, successors, outstanding references, retention requirements, and the restoration method.
+- Keep the ID, provenance, Change Record, and successor references resolvable even after Archive.
+- Exclude items from the normal search index and allow them to be explicitly included in historical searches.
 
 ### 7.7 Restore
 
-ArchivedなKnowledge Itemは`proposed`へ戻し、現在のEvidence、競合、Authorityによる再評価を受ける。直接`active`へ戻してはならない。
+An Archived Knowledge Item is returned to `proposed` and subjected to re-evaluation against current Evidence, conflicts, and Authority. It must not be returned directly to `active`.
 
 ## 8. Operation Result
 
-すべての変更操作は、次の結果形式と同等の情報を返さなければならない。
+Every change operation must return information equivalent to the following result format.
 
 ```yaml
 outcome: applied
@@ -285,12 +285,12 @@ warnings: []
 escalation: null
 ```
 
-`outcome`は`resolved`、`applied`、`rejected`、`conflict`、`unknown`、`escalation_required`、`failed`のいずれかとする。
+`outcome` is one of `resolved`, `applied`, `rejected`, `conflict`, `unknown`, `escalation_required`, or `failed`.
 
 ## 9. Escalation
 
-`conflict`、`unknown`、権限不足、Approval不足、意味的に安全でない再適用では、Failure ModelのEscalation Packageを返す。エージェントは質問、候補、Evidence、影響、選択肢、必要な決定主体を提示し、更新を停止しなければならない。
+For `conflict`, `unknown`, insufficient authority, insufficient Approval, or a semantically unsafe re-application, return the Escalation Package of the Failure Model. The agent must present the question, candidates, Evidence, impact, options, and the required decision-maker, and must halt updates.
 
 ## 10. Conformance
 
-Backend契約、信頼境界、検証順序、テスト実行要件は[Protocol Conformance Specification](protocol-conformance.md)に従う。
+The Backend contract, trust boundaries, validation order, and test execution requirements follow the [Protocol Conformance Specification](protocol-conformance.md).

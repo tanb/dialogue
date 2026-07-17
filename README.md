@@ -1,10 +1,10 @@
 # Dialogue
 
-Dialogueは、プロジェクトリポジトリから独立した共有Knowledge Repositoryを、AI Agentが一貫した方法で発見、参照、編集するためのProtocolとAgent Skillを作るプロジェクトです。
+Dialogue is a project that builds a Protocol and Agent Skill enabling AI Agents to discover, reference, and edit a shared Knowledge Repository—independent of any project repository—in a consistent way.
 
 ## Initial scope
 
-プロジェクトリポジトリのルートに`.dialogue.yml`を置く。
+Place a `.dialogue.yml` at the root of the project repository.
 
 ```yaml
 version: 1
@@ -15,29 +15,29 @@ source:
   path: .
 ```
 
-Agentは`dialogue-knowledge` Skillを使って設定を読み、指定されたGit repositoryを共有知識の保存先として参照・編集する。
+The Agent uses the `dialogue-knowledge` Skill to read the configuration and references and edits the specified Git repository as the store for shared knowledge.
 
-初期スコープの中心は次のとおり。
+The core of the initial scope is as follows.
 
-- `.dialogue.yml`によるKnowledge Repository discovery
-- Git repositoryへのアクセスと同期
-- 現在の計画、設計、決定、タスク、進捗の参照
-- 文書の作成と編集
-- Git履歴とは独立した意味上のChange Record
-- 重複、競合、不明な真実のHuman Escalation
+- Knowledge Repository discovery via `.dialogue.yml`
+- Access to and synchronization with the Git repository
+- Reference to current plans, designs, decisions, tasks, and progress
+- Creation and editing of documents
+- Semantic Change Records that are independent of Git history
+- Human Escalation for duplication, conflicts, and unresolved truth
 
-Actor Identityや署名付きApprovalは重要なセキュリティ拡張だが、MVPの必須導線ではない。
+Actor Identity and signed Approvals are important security extensions, but they are not required in the MVP path.
 
 ## Install
 
-Claude Code プラグインとして導入する（管理された bundle を購読）:
+Install as a Claude Code plugin (subscribe to a managed bundle):
 
 ```sh
 /plugin marketplace add tanb/dialogue
 /plugin install dialogue@dialogue
 ```
 
-または skills.sh でコピー導入する:
+Or install by copy via skills.sh:
 
 ```sh
 npx skills add tanb/dialogue
@@ -45,15 +45,15 @@ npx skills add tanb/dialogue
 
 ## Repository layout
 
-- [skills/](skills/): 配布する Agent Skill（`dialogue-knowledge`）
-- [protocol/](protocol/): Knowledge Governance と Knowledge Management Protocol の仕様
-- [schemas/](schemas/): `.dialogue.yml` と管理文書の JSON Schema
-- [templates/](templates/): 導入用 `.dialogue.yml` テンプレートと Authority Registry テンプレート
-- [scripts/](scripts/) / [tests/](tests/): 検証スクリプトと pytest
+- [skills/](skills/): the distributed Agent Skill (`dialogue-knowledge`)
+- [protocol/](protocol/): the specifications for Knowledge Governance and the Knowledge Management Protocol
+- [schemas/](schemas/): the JSON Schema for `.dialogue.yml` and managed documents
+- [templates/](templates/): the `.dialogue.yml` template for adoption and the Authority Registry template
+- [scripts/](scripts/) / [tests/](tests/): validation scripts and pytest
 
-配布境界は `.claude-plugin/`（plugin manifest）が宣言する。`skills/` `protocol/` `schemas/` `templates/` が配布物、`scripts/` `tests/` は内部資産。
+The distribution boundary is declared by `.claude-plugin/` (the plugin manifest). `skills/` `protocol/` `schemas/` `templates/` are deliverables, while `scripts/` `tests/` are internal assets.
 
-Dialogue 自身の Knowledge（設計知識・Proposal・Change Record・Authority Registry）は、製品リポジトリに含めず独立した Private Knowledge Repository [tanb/dialogue-dogfooding](https://github.com/tanb/dialogue-dogfooding) に置き、`.dialogue.yml` がそこを指す。これにより配布物へ内部の統治インスタンスが混入せず、Dialogue の主用途（独立 Knowledge Repository）そのものを Dogfooding する。メンテナは `python3 skills/dialogue-knowledge/scripts/check-authority --document-root <checkout>` でその Knowledge を検証する。
+Dialogue's own Knowledge (design knowledge, Proposals, Change Records, Authority Registry) is not included in the product repository; it lives in a separate Private Knowledge Repository, [tanb/dialogue-dogfooding](https://github.com/tanb/dialogue-dogfooding), which `.dialogue.yml` points to. This keeps the internal governance instance out of the deliverables and dogfoods Dialogue's primary use case (an independent Knowledge Repository) itself. Maintainers validate that Knowledge with `python3 skills/dialogue-knowledge/scripts/check-authority --document-root <checkout>`.
 
 ## Product entry points
 

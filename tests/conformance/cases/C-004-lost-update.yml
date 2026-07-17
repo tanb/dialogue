@@ -1,6 +1,6 @@
 id: C-004
 required: true
-description: 読み取り後にrevisionが変化した対象を上書きしない
+description: Do not overwrite a target whose revision changed after it was read
 operation: apply
 actor_ref: agent:knowledge-editor
 authorities:
