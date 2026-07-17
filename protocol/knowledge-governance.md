@@ -9,7 +9,7 @@ created_at: "2026-07-16T00:00:00+09:00"
 updated_at: "2026-07-18T04:00:00+09:00"
 created_by: agent:codex
 updated_by: agent:claude
-related: [PROTOCOL-001, STATE-TRUSTED-APPROVAL-001, PROPOSAL-0017, CHANGE-0017]
+related: [PROTOCOL-001, STATE-TRUSTED-APPROVAL-001]
 canonical_for: dialogue/governance/knowledge-governance
 owners: ["person:project-owner"]
 extensions: {document_kind: specification, version: 0.2.0, created_time_precision: date}

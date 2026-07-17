@@ -1,6 +1,6 @@
 version: 1
 source:
   type: git
-  url: https://github.com/tanb/dialogue.git
+  url: https://github.com/tanb/dialogue-dogfooding.git
   ref: main
-  path: dogfooding
+  path: .
