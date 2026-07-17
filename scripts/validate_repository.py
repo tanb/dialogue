@@ -17,9 +17,9 @@ import sys
 
 import yaml
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SCHEMA_DIALECT = "https://json-schema.org/draft/2020-12/schema"
-SCRIPTS = os.path.join(ROOT, "development", "scripts")
+SCRIPTS = os.path.join(ROOT, "scripts")
 
 FRONT_MATTER_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 MARKDOWN_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
@@ -41,10 +41,7 @@ def _walk_refs(value):
 
 
 def validate_schemas():
-    paths = sorted(
-        glob.glob(os.path.join(ROOT, "product", "config", "*.json"))
-        + glob.glob(os.path.join(ROOT, "product", "protocol", "schemas", "*.json"))
-    )
+    paths = sorted(glob.glob(os.path.join(ROOT, "schemas", "*.json")))
     if not paths:
         raise ValidationError("no schemas found")
 
@@ -86,12 +83,12 @@ def _front_matter(path):
 def validate_documents():
     ids = {}
     paths = sorted(
-        glob.glob(os.path.join(ROOT, "product", "protocol", "*.md"))
+        glob.glob(os.path.join(ROOT, "protocol", "*.md"))
         + [
             p
             for sub in ("docs", "proposals", "changes", "governance")
             for p in glob.glob(
-                os.path.join(ROOT, "development", "dogfooding", sub, "*.md")
+                os.path.join(ROOT, "dogfooding", sub, "*.md")
             )
         ]
     )
@@ -138,7 +135,7 @@ def validate_cases():
     paths = sorted(
         glob.glob(
             os.path.join(
-                ROOT, "development", "tests", "conformance", "cases", "*.yml"
+                ROOT, "tests", "conformance", "cases", "*.yml"
             )
         )
     )
@@ -176,7 +173,7 @@ def validate_cases():
 
 
 def validate_skills():
-    paths = sorted(glob.glob(os.path.join(ROOT, "product", "skills", "*", "SKILL.md")))
+    paths = sorted(glob.glob(os.path.join(ROOT, "skills", "*", "SKILL.md")))
     allowed = {"name", "description", "license", "allowed-tools", "metadata"}
 
     for path in paths:

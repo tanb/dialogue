@@ -72,7 +72,7 @@ Backendが要件を直接提供しない場合、Adapterが補わなければな
 
 ## 4. Required test observations
 
-実装は`development/tests/conformance/cases`の必須ケースを実行し、最低限、次を比較しなければならない。
+実装は`tests/conformance/cases`の必須ケースを実行し、最低限、次を比較しなければならない。
 
 `profile`を持つケースは、そのprofileを宣言したAdapterだけの追加必須ケースである。
 
@@ -86,10 +86,10 @@ Backend固有の追加情報を返してもよいが、Coreの期待結果を弱
 
 ## 5. Reference oracle
 
-`development/scripts/check_conformance.py`はv0.2の参照オラクルである。Adapter実装そのものではなく、ケースから期待される安全判断を実行可能な形で固定する。
+`scripts/check_conformance.py`はv0.2の参照オラクルである。Adapter実装そのものではなく、ケースから期待される安全判断を実行可能な形で固定する。
 
 ```sh
-cd development && uv run python scripts/check_conformance.py
+uv run python scripts/check_conformance.py
 ```
 
 ## 6. Repository validation
@@ -97,7 +97,7 @@ cd development && uv run python scripts/check_conformance.py
 次のコマンドでSchema構文とローカル参照、文書ID、Markdownリンク、ケース形式、参照オラクルを一括検証する。
 
 ```sh
-cd development && uv run python scripts/validate_repository.py
+uv run python scripts/validate_repository.py
 ```
 
 JSON Schemaの完全なメタスキーマ検証は、Draft 2020-12対応validatorを利用できる環境で追加実行すべきである。標準検証コマンドは参照Adapterの依存管理とともに確定する。

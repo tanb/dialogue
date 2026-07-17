@@ -8,7 +8,7 @@ import yaml
 
 from dialogue_support import REPO_ROOT
 
-SKILL_PATH = REPO_ROOT / "product" / "skills" / "dialogue-knowledge" / "SKILL.md"
+SKILL_PATH = REPO_ROOT / "skills" / "dialogue-knowledge" / "SKILL.md"
 OPENAI_PATH = SKILL_PATH.parent / "agents" / "openai.yaml"
 AGENTS_PATH = REPO_ROOT / "AGENTS.md"
 
@@ -37,6 +37,6 @@ def test_skill_declares_conversation_decision_trigger():
 def test_project_agent_policy_activates_local_skill():
     guide = AGENTS_PATH.read_text(encoding="utf-8")
 
-    assert "product/skills/dialogue-knowledge/SKILL.md" in guide
+    assert "skills/dialogue-knowledge/SKILL.md" in guide
     assert "ユーザーがSkill名を指定していなくても" in guide
     assert "placeholder URL" in guide

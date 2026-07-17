@@ -7,9 +7,9 @@ scope:
   project: dialogue
   domain: development
   subject: self-hosting
-revision: 3
+revision: 4
 created_at: "2026-07-16T04:29:45+09:00"
-updated_at: "2026-07-18T01:10:00+09:00"
+updated_at: "2026-07-18T02:30:00+09:00"
 created_by: agent:codex
 updated_by: agent:claude
 related:
@@ -21,6 +21,8 @@ related:
   - CHANGE-0009
   - PROPOSAL-0014
   - CHANGE-0014
+  - PROPOSAL-0015
+  - CHANGE-0015
 canonical_for: dialogue/development/self-hosting
 owners:
   - person:project-owner
@@ -56,11 +58,11 @@ Dialogueは、自身の開発に`dialogue-knowledge`を使用する。会話の�
 - `.dialogue.yml`: active
 - Knowledge Git Repository remote: `https://github.com/tanb/dialogue.git`
 - Git ref: `main`
-- Knowledge root: `development/dogfooding`
+- Knowledge root: `dogfooding`
 - Source topology: co-located
 - Repository visibility: private
 
-Dialogue自身のPrivate GitHub RepositoryをKnowledge sourceとして使い、専用checkoutの`main`から`development/dogfooding/`だけをKnowledge rootとして扱う。この構成はdiscovery、path制限、Decision Capture、競合検出をDogfoodingできるが、コードとKnowledgeのRepository分離や権限分離を検証するものではない。
+Dialogue自身のPrivate GitHub RepositoryをKnowledge sourceとして使い、専用checkoutの`main`から`dogfooding/`だけをKnowledge rootとして扱う。この構成はdiscovery、path制限、Decision Capture、競合検出をDogfoodingできるが、コードとKnowledgeのRepository分離や権限分離を検証するものではない。
 
 ## Evaluation signals
 

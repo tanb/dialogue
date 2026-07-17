@@ -23,7 +23,7 @@ owners:
 extensions:
   verdict: passed
   environment: local-temporary-git
-  test_file: development/tests/test_knowledge_git_e2e.py
+  test_file: tests/test_knowledge_git_e2e.py
 ---
 
 # MVP Git Knowledge Repository E2E Validation

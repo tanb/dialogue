@@ -28,23 +28,42 @@ Agentは`dialogue-knowledge` Skillを使って設定を読み、指定されたG
 
 Actor Identityや署名付きApprovalは重要なセキュリティ拡張だが、MVPの必須導線ではない。
 
+## Install
+
+Claude Code プラグインとして導入する（管理された bundle を購読）:
+
+```sh
+/plugin marketplace add tanb/dialogue
+/plugin install dialogue@dialogue
+```
+
+または skills.sh でコピー導入する:
+
+```sh
+npx skills add tanb/dialogue
+```
+
 ## Repository layout
 
-- [product/](product/): 利用者へ配布する成果物
-- [development/](development/): 設計知識、テスト、検証スクリプト
-- [Product scope](product/README.md)
-- [Development assets](development/README.md)
+- [skills/](skills/): 配布する Agent Skill（`dialogue-knowledge`）
+- [protocol/](protocol/): Knowledge Governance と Knowledge Management Protocol の仕様
+- [schemas/](schemas/): `.dialogue.yml` と管理文書の JSON Schema
+- [templates/](templates/): 導入用 `.dialogue.yml` テンプレート
+- [dogfooding/](dogfooding/): Dialogue 自身の自己ホスティング Knowledge root（設計知識・Proposal・Change Record）
+- [scripts/](scripts/) / [tests/](tests/): 検証スクリプトと pytest
+
+配布境界は `.claude-plugin/`（plugin manifest）が宣言する。`skills/` `protocol/` `schemas/` `templates/` が配布物、`dogfooding/` `scripts/` `tests/` は内部資産。
 
 ## Product entry points
 
-- [.dialogue.yml Schema](product/config/knowledge.schema.json)
-- [.dialogue.yml Template](product/templates/.dialogue.yml)
-- [Dialogue Knowledge Skill](product/skills/dialogue-knowledge/SKILL.md)
-- [Knowledge Management Protocol](product/protocol/knowledge-management-protocol.md)
+- [.dialogue.yml Schema](schemas/knowledge.schema.json)
+- [.dialogue.yml Template](templates/.dialogue.yml)
+- [Dialogue Knowledge Skill](skills/dialogue-knowledge/SKILL.md)
+- [Knowledge Management Protocol](protocol/knowledge-management-protocol.md)
 
 ## Development validation
 
 ```sh
-cd development && uv run python scripts/validate_repository.py
-cd development && uv run pytest
+uv run python scripts/validate_repository.py
+uv run pytest
 ```

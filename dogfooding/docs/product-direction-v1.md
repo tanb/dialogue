@@ -63,7 +63,7 @@ Dialogueが提供するのは知識管理ツールではなく、**決定の単�
 1. 2つのAgentが同じ決定を更新して衝突し、Dialogueが停止して人間へEscalationするシーン。
 2. 陳腐化・重複を検知し、Agentが整理するシーン。
 
-既存の`development/tests/conformance`、Product Skillの`resolve-source`、`.dialogue.yml` templateを再利用する。このデモはNorth Star（下記）とプロモーション双方の前提物になる。
+既存の`tests/conformance`、Product Skillの`resolve-source`、`.dialogue.yml` templateを再利用する。このデモはNorth Star（下記）とプロモーション双方の前提物になる。
 
 ## North star: Turbovec-backed MCP for fast canonical search
 

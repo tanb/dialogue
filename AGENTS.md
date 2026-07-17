@@ -8,23 +8,23 @@
 
 作業開始時は次の順で確認する。
 
-1. `product/README.md`
-2. `development/dogfooding/docs/project-charter.md`
-3. `development/dogfooding/docs/glossary.md`
-4. `development/dogfooding/docs/failure-model.md`
-5. `product/protocol/knowledge-governance.md`
-6. `product/protocol/knowledge-management-protocol.md`
+1. `README.md`
+2. `dogfooding/docs/project-charter.md`
+3. `dogfooding/docs/glossary.md`
+4. `dogfooding/docs/failure-model.md`
+5. `protocol/knowledge-governance.md`
+6. `protocol/knowledge-management-protocol.md`
 7. 作業対象に最も近い局所ドキュメント
 8. 関連するProposalとChange Record
 
-Trusted Approvalを変更するときだけ`product/protocol/trusted-approval.md`を追加で読む。
+Trusted Approvalを変更するときだけ`protocol/trusted-approval.md`を追加で読む。
 
 ## Local skill activation
 
-- 会話で永続的なプロジェクト上の意思決定が確定した場合、ユーザーがSkill名を指定していなくても`product/skills/dialogue-knowledge/SKILL.md`を完全に読み、Decision Capture手順を使用する。
+- 会話で永続的なプロジェクト上の意思決定が確定した場合、ユーザーがSkill名を指定していなくても`skills/dialogue-knowledge/SKILL.md`を完全に読み、Decision Capture手順を使用する。
 - 明確な選択、承認、または特定可能な提案に対する実行指示を確定とみなす。議論中の案、関心表明、質問、曖昧な賛意は確定とみなさない。
 - `.dialogue.yml`を解決し、設定されたGit refの専用checkoutとdocument rootをKnowledgeの正本として読み書きする。
-- Dialogueでは`https://github.com/tanb/dialogue.git`の`main`にある`development/dogfooding/`をco-located Knowledge rootとして使用する。
+- Dialogueでは`https://github.com/tanb/dialogue.git`の`main`にある`dogfooding/`をco-located Knowledge rootとして使用する。
 - placeholder URLまたは接続不能な`.dialogue.yml`を作成してはならない。
 
 ## Working principles
