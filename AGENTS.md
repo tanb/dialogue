@@ -52,12 +52,12 @@ Protocol、Schema、Conformance Testを変更した場合は次を実行する�
 
 ```sh
 ruby development/scripts/validate-repository.rb
-ruby development/tests/knowledge_source_test.rb
-ruby development/tests/knowledge_git_e2e_test.rb
-ruby development/tests/skill_activation_test.rb
+cd development && uv run pytest
 ```
 
-任意profileまたは実験実装を変更した場合は、対象に応じて次も実行する。
+`uv run pytest`は、Python版Conformanceランナー（Ruby版とのパリティ検証を含む）、`.knowledge.yml`解決、Skill起動ポリシー、Git E2Eを検証する。
+
+任意profileまたはRuby実験実装（filesystem adapter等）を変更した場合は、対象に応じて次も実行する。
 
 ```sh
 ruby development/tests/filesystem_adapter_test.rb
