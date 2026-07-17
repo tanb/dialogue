@@ -34,7 +34,7 @@ extensions:
 
 ## Decision
 
-Dialogueは、自身の開発に`manage-project-knowledge`を使用する。会話の中で成立した永続的な意思決定を自動的に検出し、現在状態と意味上のChange Recordへ反映する。
+Dialogueは、自身の開発に`dialogue-knowledge`を使用する。会話の中で成立した永続的な意思決定を自動的に検出し、現在状態と意味上のChange Recordへ反映する。
 
 ユーザーはSkill名を指定する必要がない。ただし、Agentは議論中の案と確定した決定を区別し、曖昧な場合はActiveな知識を変更せず人間へ確認する。
 
@@ -51,7 +51,7 @@ Dialogueは、自身の開発に`manage-project-knowledge`を使用する。会�
 - Local Skill activation rule: active
 - Implicit invocation metadata: active
 - Semantic Decision Capture: active
-- `.knowledge.yml`: active
+- `.dialogue.yml`: active
 - Knowledge Git Repository remote: `https://github.com/tanb/dialogue.git`
 - Git ref: `main`
 - Knowledge root: `development/knowledge`

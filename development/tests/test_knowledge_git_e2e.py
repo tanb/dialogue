@@ -111,7 +111,7 @@ def fixture(tmp_path):
     _run_git(seed, "push", "-u", "origin", "main")
     _run("git", "--git-dir", str(remote), "symbolic-ref", "HEAD", "refs/heads/main")
 
-    (project / ".knowledge.yml").write_text(_knowledge_config(remote), encoding="utf-8")
+    (project / ".dialogue.yml").write_text(_knowledge_config(remote), encoding="utf-8")
 
     return {"root": root, "remote": remote, "project": project}
 

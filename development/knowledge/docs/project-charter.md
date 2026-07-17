@@ -50,7 +50,7 @@ extensions:
 
 問題の中心はドキュメント保存サービスではなく、知識を扱う主体の振る舞いと変更手続きである。したがって、知識の意味とライフサイクルをプロトコルとして定義し、保存先固有の操作はアダプターまたはスキルへ分離する。
 
-最初のProduct検証では、プロジェクトリポジトリの`.knowledge.yml`からGit Knowledge Repositoryを発見し、Agent Skillが参照・編集する導線へ集中する。Actor Identity、Trusted Approval、RAG、Git以外のBackendはこの導線を確立した後の拡張とする。
+最初のProduct検証では、プロジェクトリポジトリの`.dialogue.yml`からGit Knowledge Repositoryを発見し、Agent Skillが参照・編集する導線へ集中する。Actor Identity、Trusted Approval、RAG、Git以外のBackendはこの導線を確立した後の拡張とする。
 
 ```text
 Knowledge Governance
@@ -98,7 +98,7 @@ Notion | Obsidian | GitHub | Filesystem | Other
 
 ### 9. Self-hosting
 
-Dialogue自身の開発で`manage-project-knowledge`を使用し、会話から成立した意思決定を同じProtocolで記録する。記録漏れ、誤検出、競合、運用負荷をProduct改善の実利用Evidenceとして扱う。
+Dialogue自身の開発で`dialogue-knowledge`を使用し、会話から成立した意思決定を同じProtocolで記録する。記録漏れ、誤検出、競合、運用負荷をProduct改善の実利用Evidenceとして扱う。
 
 ## 初期成果物
 

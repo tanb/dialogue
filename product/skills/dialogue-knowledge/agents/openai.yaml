@@ -1,0 +1,6 @@
+interface:
+  display_name: "Dialogue Knowledge"
+  short_description: "Discover and manage shared project knowledge"
+  default_prompt: "Use $dialogue-knowledge to resolve relevant project knowledge and record durable decisions established in this conversation."
+policy:
+  allow_implicit_invocation: true

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Resolve the shared Knowledge Repository source from a project's .knowledge.yml.
+"""Resolve the shared Knowledge Repository source from a project's .dialogue.yml.
 
-Reads and validates the v1 `.knowledge.yml` contract and prints the resolved Git
+Reads and validates the v1 `.dialogue.yml` contract and prints the resolved Git
 source (url, ref, document_root) as JSON. Rejects unknown versions/fields,
 missing URLs, and document paths that escape the Knowledge Repository.
 
@@ -26,7 +26,7 @@ class Rejected(Exception):
 def resolve(project_root, config):
     project_root = os.path.abspath(project_root)
     config_path = os.path.abspath(
-        os.path.join(project_root, config or ".knowledge.yml")
+        os.path.join(project_root, config or ".dialogue.yml")
     )
 
     try:
@@ -38,9 +38,9 @@ def resolve(project_root, config):
         raise Rejected(str(error)) from error
 
     if not isinstance(payload, dict):
-        raise Rejected(".knowledge.yml must contain an object")
+        raise Rejected(".dialogue.yml must contain an object")
     if payload.get("version") != 1:
-        raise Rejected("unsupported .knowledge.yml version")
+        raise Rejected("unsupported .dialogue.yml version")
     if set(payload.keys()) - {"version", "source"}:
         raise Rejected("unknown top-level fields")
 

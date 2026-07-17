@@ -7,11 +7,11 @@ scope:
   project: dialogue
   domain: product
   subject: product-scope-v1
-revision: 2
+revision: 3
 created_at: "2026-07-16T04:00:43+09:00"
-updated_at: "2026-07-16T04:18:01+09:00"
+updated_at: "2026-07-18T00:47:00+09:00"
 created_by: agent:codex
-updated_by: agent:codex
+updated_by: agent:claude
 related:
   - PROJECT-CHARTER-001
   - STATE-REFERENCE-IMPLEMENTATION-001
@@ -19,6 +19,8 @@ related:
   - CHANGE-0005
   - PROPOSAL-0007
   - CHANGE-0007
+  - PROPOSAL-0013
+  - CHANGE-0013
 canonical_for: dialogue/product/scope-v1
 owners:
   - person:project-owner
@@ -35,23 +37,23 @@ extensions:
 
 ```text
 Project Repository
-  └── .knowledge.yml
+  └── .dialogue.yml
           ↓
-Manage Project Knowledge Skill
+Dialogue Knowledge Skill
           ↓
 Knowledge Git Repository
 ```
 
 ## Consumer-facing deliverables
 
-- `.knowledge.yml` v1 Schema
-- Git sourceを記述した導入用`.knowledge.yml` template
-- `.knowledge.yml`を読み、Knowledge sourceを解決するAgent Skill
+- `.dialogue.yml` v1 Schema
+- Git sourceを記述した導入用`.dialogue.yml` template
+- `.dialogue.yml`を読み、Knowledge sourceを解決するAgent Skill
 - Knowledge GovernanceとKnowledge Management Protocol
 
 成果物は`product/`だけに配置する。Dialogueの設計知識、Proposal、Change Record、テスト、検証スクリプトは`development/`に配置する。
 
-## `.knowledge.yml` v1 contract
+## `.dialogue.yml` v1 contract
 
 ```yaml
 version: 1
@@ -70,7 +72,7 @@ source:
 
 ## Required user flow
 
-1. Agentがプロジェクトルートの`.knowledge.yml`を発見する。
+1. Agentがプロジェクトルートの`.dialogue.yml`を発見する。
 2. Skillが設定を検証し、Git URL、ref、document rootを解決する。
 3. Agentが専用checkoutを取得または同期する。
 4. Repository固有の案内と現在状態を探索する。
@@ -102,7 +104,7 @@ Trusted Approvalの成果は削除せず、明示的に採用するKnowledge Rep
 
 ## Acceptance criteria
 
-1. 有効な`.knowledge.yml`からGit sourceを決定的に解決できる。
+1. 有効な`.dialogue.yml`からGit sourceを決定的に解決できる。
 2. 不正または未知の設定を共有Repositoryへの接続前に拒否できる。
 3. Skillがcode repository内の文書を暗黙の正本として扱わない。
 4. Git Knowledge Repositoryから現在の知識を検索して回答できる。

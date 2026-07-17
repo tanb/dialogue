@@ -1,6 +1,0 @@
-interface:
-  display_name: "Manage Project Knowledge"
-  short_description: "Discover and manage shared project knowledge"
-  default_prompt: "Use $manage-project-knowledge to resolve relevant project knowledge and record durable decisions established in this conversation."
-policy:
-  allow_implicit_invocation: true
