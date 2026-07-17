@@ -7,15 +7,17 @@ scope:
   project: dialogue
   domain: governance
   subject: failure-model
-revision: 2
+revision: 3
 created_at: "2026-07-16T00:00:00+09:00"
-updated_at: "2026-07-16T03:08:48+09:00"
+updated_at: "2026-07-18T04:00:00+09:00"
 created_by: agent:codex
-updated_by: agent:codex
+updated_by: agent:claude
 related:
   - PROJECT-CHARTER-001
   - GLOSSARY-001
   - PROPOSAL-0001
+  - PROPOSAL-0017
+  - CHANGE-0017
 canonical_for: dialogue/governance/failure-model
 owners:
   - person:project-owner
@@ -206,6 +208,16 @@ Knowledge Management Protocol と Agent Skills が防ぐべき失敗を定義す
 **検出:** canonical locator、revision、updated_at、content digest を照合する。
 
 **応答:** 定義済みの正本以外へ自動的に多数決を適用せず、同期元と失敗範囲を特定する。
+
+### F16. Authority gap（未登録アクター）
+
+**状態:** governed 文書に現れるアクターが、Authority Registry のいずれの有効 authority にも一致しない。特に C3/C4 の承認者が、対応する Human Authority として登録されていない。
+
+**例:** 新しいエージェントや人間が提案・承認を始めたが、Registry に登録されていない。安全既定（未登録は read/search/propose のみ）により系は止まらないため、登録漏れが見逃され続ける。
+
+**検出:** `created_by`・`updated_by`・`applied_by`・`proposed_by`・`approvals[].actor_ref` を Authority Registry と機械的に突合する。CI に依存しない、Skill が実行できる決定的検査として提供する。
+
+**応答:** C3/C4 の承認者が未登録の場合は fail-closed で停止しエスカレーションする（承認の来歴が無効）。それ以外の未登録アクターは保守項目として提示する。年齢や沈黙で自動的に許可へ格上げしない。
 
 ## エスカレーション条件
 

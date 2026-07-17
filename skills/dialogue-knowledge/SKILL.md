@@ -72,5 +72,21 @@ The v1 discovery workflow does not require Actor Identity or Trusted Approval. A
 
 - If `knowledge-management-protocol.md` exists, follow its document lifecycle.
 - If an Authority Registry exists, respect its write and approval boundaries.
+- When you create or adopt an Authority Registry, initialize it with at least one Human Authority and one vendor-neutral delegated-agent authority (`actor_ref: agent:*`, change classes C0–C3, C3 requires human approval, no C4). Bind authority to the agent role, not to specific vendors. See [templates/authority-registry.md](../../templates/authority-registry.md).
 - If `trusted-approval.md` exists and is active, use its exact-content Approval rules.
 - If these profiles are absent, preserve change history and escalate ambiguity without inventing missing authority metadata.
+
+## Reconcile authority
+
+Unregistered actors default to read, search, and propose only, so the system never blocks. That safety also hides a forgotten registration. Reconcile the actors that appear in the knowledge repository against the Authority Registry to surface gaps. This does not depend on the project running CI.
+
+Run `scripts/check-authority` (relative to this Skill directory) against the resolved document root:
+
+```sh
+python3 scripts/check-authority --document-root /path/to/knowledge-root
+```
+
+- A `hard` gap (a C3 or C4 change approved by an actor that is not an active Human Authority with the required operation and change class) is fail-closed. Stop, do not treat the change as validly approved, and escalate to a human. The checker exits non-zero.
+- A `soft` gap (an actor with no matching authority doing baseline work) is surfaced as a maintenance item, not a blocker.
+
+Reconcile when reading or editing shared knowledge, and during maintenance passes.

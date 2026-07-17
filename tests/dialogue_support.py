@@ -18,6 +18,13 @@ RESOLVER = (
     / "scripts"
     / "resolve-source"
 )
+CHECKER = (
+    REPO_ROOT
+    / "skills"
+    / "dialogue-knowledge"
+    / "scripts"
+    / "check-authority"
+)
 
 # resolve-source は Python 製の product 成果物であり、テスト用 venv の Python で駆動する。
 requires_git = shutil.which("git") is None
