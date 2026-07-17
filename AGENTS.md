@@ -51,8 +51,8 @@ Trusted Approvalを変更するときだけ`product/protocol/trusted-approval.md
 Protocol、Schema、Conformance Testを変更した場合は次を実行する。
 
 ```sh
-ruby development/scripts/validate-repository.rb
+cd development && uv run python scripts/validate_repository.py
 cd development && uv run pytest
 ```
 
-`uv run pytest`は、Python版Conformanceランナー（Ruby版とのパリティ検証を含む）、`.knowledge.yml`解決、Skill起動ポリシー、Git E2Eを検証する。
+`uv run pytest`は、Conformanceランナー、`.knowledge.yml`解決、Skill起動ポリシー、Git E2Eを検証する。

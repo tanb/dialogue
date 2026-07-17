@@ -11,10 +11,10 @@ Discover and manage shared project knowledge without assuming it lives in the co
 ## Discover the Knowledge Repository
 
 1. Locate `.knowledge.yml` at the project repository root.
-2. Run `scripts/resolve-source` relative to this Skill directory:
+2. Run `scripts/resolve-source` relative to this Skill directory (requires Python 3 with PyYAML):
 
 ```sh
-ruby scripts/resolve-source --project-root /path/to/project
+python3 scripts/resolve-source --project-root /path/to/project
 ```
 
 3. Reject unknown versions, unknown fields, missing Git URLs, absolute document paths, and paths containing `..`.
