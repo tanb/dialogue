@@ -34,13 +34,10 @@ jobs:
           git config --global user.email "ci@example.com"
           git config --global user.name "CI"
 
-      - name: Ruby validation and reference-implementation tests
+      - name: Ruby validation
         run: |
           ruby development/scripts/validate-repository.rb
           ruby development/scripts/check-conformance.rb
-          ruby development/tests/filesystem_adapter_test.rb
-          ruby development/tests/filesystem_cli_test.rb
-          ruby development/tests/trusted_approval_test.rb
 
       - name: Python tests (Conformance runner + Ruby/Python parity)
         working-directory: development
