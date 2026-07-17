@@ -1,0 +1,23 @@
+{
+  "name": "dialogue",
+  "owner": {
+    "name": "Tomonori Tanabe",
+    "url": "https://github.com/tanb"
+  },
+  "description": "Dialogue — AI agent 向けの Knowledge Governance。決定の単一正本を保つプロトコルと Skill。",
+  "plugins": [
+    {
+      "name": "dialogue",
+      "source": "./",
+      "description": "共有 Knowledge Repository を .dialogue.yml で発見し、決定の単一正本・競合の人間 Escalation・陳腐化/重複の整理を行う Agent Skill。",
+      "category": "engineering",
+      "keywords": [
+        "knowledge-governance",
+        "single-source-of-truth",
+        "decision-record",
+        "multi-agent",
+        "dialogue"
+      ]
+    }
+  ]
+}

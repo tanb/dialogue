@@ -7,9 +7,9 @@ scope:
   project: dialogue
   domain: product
   subject: product-scope-v1
-revision: 3
+revision: 4
 created_at: "2026-07-16T04:00:43+09:00"
-updated_at: "2026-07-18T00:47:00+09:00"
+updated_at: "2026-07-18T02:30:00+09:00"
 created_by: agent:codex
 updated_by: agent:claude
 related:
@@ -21,6 +21,8 @@ related:
   - CHANGE-0007
   - PROPOSAL-0013
   - CHANGE-0013
+  - PROPOSAL-0015
+  - CHANGE-0015
 canonical_for: dialogue/product/scope-v1
 owners:
   - person:project-owner
@@ -51,7 +53,9 @@ Knowledge Git Repository
 - `.dialogue.yml`を読み、Knowledge sourceを解決するAgent Skill
 - Knowledge GovernanceとKnowledge Management Protocol
 
-成果物は`product/`だけに配置する。Dialogueの設計知識、Proposal、Change Record、テスト、検証スクリプトは`development/`に配置する。
+配布境界は`.claude-plugin/`（plugin manifest）が宣言する。配布物は`skills/`（Agent Skill）、`protocol/`（仕様）、`schemas/`（JSON Schema）、`templates/`（導入テンプレート）に置く。Dialogue自身の設計知識・Proposal・Change Record（`dogfooding/`）、テスト（`tests/`）、検証スクリプト（`scripts/`）は内部資産としてこれと分離する。
+
+Dialogueは`.claude-plugin/`によりClaude Codeプラグインとして、また`skills.sh`（`npx skills add`）によりコピー導入として配布できる。
 
 ## `.dialogue.yml` v1 contract
 
@@ -109,4 +113,4 @@ Trusted Approvalの成果は削除せず、明示的に採用するKnowledge Rep
 3. Skillがcode repository内の文書を暗黙の正本として扱わない。
 4. Git Knowledge Repositoryから現在の知識を検索して回答できる。
 5. 編集時に意味上のChange Recordを残せる。
-6. ProductとDevelopmentのファイルがディレクトリ境界で分離される。
+6. 配布物（`skills/` `protocol/` `schemas/` `templates/`）と内部資産（`dogfooding/` `scripts/` `tests/`）がディレクトリ境界で分離され、配布境界を`.claude-plugin/`が宣言する。

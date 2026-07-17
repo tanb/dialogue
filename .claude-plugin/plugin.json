@@ -1,0 +1,19 @@
+{
+  "name": "dialogue",
+  "version": "0.1.0",
+  "description": "共有 Knowledge Repository を .dialogue.yml で発見し、決定の単一正本を保つ Agent Skill（dialogue-knowledge）。競合は人間へ Escalation し、陳腐化・重複を継続的に整理する。",
+  "author": {
+    "name": "Tomonori Tanabe",
+    "url": "https://github.com/tanb"
+  },
+  "homepage": "https://github.com/tanb/dialogue",
+  "repository": "https://github.com/tanb/dialogue",
+  "license": "MIT",
+  "keywords": [
+    "knowledge-governance",
+    "single-source-of-truth",
+    "decision-record",
+    "multi-agent",
+    "dialogue"
+  ]
+}

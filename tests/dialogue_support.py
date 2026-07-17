@@ -10,10 +10,9 @@ import pathlib
 import shutil
 
 TEST_DIR = pathlib.Path(__file__).resolve().parent
-REPO_ROOT = TEST_DIR.parent.parent
+REPO_ROOT = TEST_DIR.parent
 RESOLVER = (
     REPO_ROOT
-    / "product"
     / "skills"
     / "dialogue-knowledge"
     / "scripts"

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Protocol conformance runner (Python port of check-conformance.rb).
 
-同じ ``development/tests/conformance/cases/*.yml`` を評価し、Ruby 版と同一の
+同じ ``tests/conformance/cases/*.yml`` を評価し、Ruby 版と同一の
 安全判断（outcome / mutation_count / escalation_required / selected_id /
 after_revision）を返すことを目的とする。ランナー言語は Conformance YAML という
 言語中立の契約に対する実装詳細であり、入力の意味と期待結果を弱めてはならない。
@@ -16,9 +16,9 @@ import sys
 
 import yaml
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 CASE_GLOB = os.path.join(
-    ROOT, "development", "tests", "conformance", "cases", "*.yml"
+    ROOT, "tests", "conformance", "cases", "*.yml"
 )
 
 SCOPE_KEYS = ("project", "domain", "subject")
