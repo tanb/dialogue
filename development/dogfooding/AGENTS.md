@@ -1,6 +1,6 @@
 # Dialogue Knowledge Guide
 
-このディレクトリは`.knowledge.yml`が指定するDialogueのKnowledge rootである。
+このディレクトリは`.dialogue.yml`が指定するDialogueのKnowledge rootである。
 
 ## Document layout
 

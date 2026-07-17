@@ -1,6 +1,6 @@
 # Product and Protocol map
 
-## `.knowledge.yml` v1
+## `.dialogue.yml` v1
 
 ```yaml
 version: 1

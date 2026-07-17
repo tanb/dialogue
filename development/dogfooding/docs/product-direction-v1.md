@@ -50,11 +50,11 @@ Dialogueが提供するのは知識管理ツールではなく、**決定の単�
   Agent memoryは「1エージェントの私的メモ」でrepo・人ごとにサイロ化し、書き直しも矛盾も検知しない。Dialogueは共有・正本・競合時Escalation。全員のmemoryを一つにし、バラつきを止める。
 
 - **プロモーションの見出し（対 Notion / Confluence 等のwiki）**
-  「人間のドキュメント管理ほど杜撰なものはない」。wikiは人間向けUIでAgentが機械的に発見・検証できず、腐敗を検知しない。Dialogueは`.knowledge.yml`によるAgent-native discoveryと、Schema + Conformanceによる機械検証、Agent向けに構築されたGovernance Protocolを持つ。
+  「人間のドキュメント管理ほど杜撰なものはない」。wikiは人間向けUIでAgentが機械的に発見・検証できず、腐敗を検知しない。Dialogueは`.dialogue.yml`によるAgent-native discoveryと、Schema + Conformanceによる機械検証、Agent向けに構築されたGovernance Protocolを持つ。
 
 ## Canonical placement is configurable
 
-正本の置き場所は`.knowledge.yml`で選べる。独立RepositoryでもよいしKnowledge rootに同一Repositoryを指定してもよい。ただし同一Repositoryを正本にした場合、branchごとに正本の状態が生じるため、マージの運用負荷が発生する。この負荷は導入者が理解した上で選択する必要がある。Protocolは配置に中立であり、独立Repositoryを強制しない。
+正本の置き場所は`.dialogue.yml`で選べる。独立RepositoryでもよいしKnowledge rootに同一Repositoryを指定してもよい。ただし同一Repositoryを正本にした場合、branchごとに正本の状態が生じるため、マージの運用負荷が発生する。この負荷は導入者が理解した上で選択する必要がある。Protocolは配置に中立であり、独立Repositoryを強制しない。
 
 ## Next step (decided): Collision & rot demo
 
@@ -63,7 +63,7 @@ Dialogueが提供するのは知識管理ツールではなく、**決定の単�
 1. 2つのAgentが同じ決定を更新して衝突し、Dialogueが停止して人間へEscalationするシーン。
 2. 陳腐化・重複を検知し、Agentが整理するシーン。
 
-既存の`development/tests/conformance`、Product Skillの`resolve-source`、`.knowledge.yml` templateを再利用する。このデモはNorth Star（下記）とプロモーション双方の前提物になる。
+既存の`development/tests/conformance`、Product Skillの`resolve-source`、`.dialogue.yml` templateを再利用する。このデモはNorth Star（下記）とプロモーション双方の前提物になる。
 
 ## North star: Turbovec-backed MCP for fast canonical search
 

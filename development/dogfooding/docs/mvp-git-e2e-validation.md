@@ -30,12 +30,12 @@ extensions:
 
 ## Verdict
 
-`.knowledge.yml`からGit Knowledge Repositoryを発見し、参照、編集、Change Record作成、push、別checkoutでの再取得までのMVP機構は、ローカル一時Git remote上で成功した。
+`.dialogue.yml`からGit Knowledge Repositoryを発見し、参照、編集、Change Record作成、push、別checkoutでの再取得までのMVP機構は、ローカル一時Git remote上で成功した。
 
 ## Executed scenario
 
 ```text
-Project/.knowledge.yml
+Project/.dialogue.yml
 → resolve-source
 → local bare Git remote
 → Agent checkout

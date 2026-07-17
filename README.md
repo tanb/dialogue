@@ -4,7 +4,7 @@ Dialogueは、プロジェクトリポジトリから独立した共有Knowledge
 
 ## Initial scope
 
-プロジェクトリポジトリのルートに`.knowledge.yml`を置く。
+プロジェクトリポジトリのルートに`.dialogue.yml`を置く。
 
 ```yaml
 version: 1
@@ -15,11 +15,11 @@ source:
   path: .
 ```
 
-Agentは`manage-project-knowledge` Skillを使って設定を読み、指定されたGit repositoryを共有知識の保存先として参照・編集する。
+Agentは`dialogue-knowledge` Skillを使って設定を読み、指定されたGit repositoryを共有知識の保存先として参照・編集する。
 
 初期スコープの中心は次のとおり。
 
-- `.knowledge.yml`によるKnowledge Repository discovery
+- `.dialogue.yml`によるKnowledge Repository discovery
 - Git repositoryへのアクセスと同期
 - 現在の計画、設計、決定、タスク、進捗の参照
 - 文書の作成と編集
@@ -37,9 +37,9 @@ Actor Identityや署名付きApprovalは重要なセキュリティ拡張だが�
 
 ## Product entry points
 
-- [.knowledge.yml Schema](product/config/knowledge.schema.json)
-- [.knowledge.yml Template](product/templates/.knowledge.yml)
-- [Manage Project Knowledge Skill](product/skills/manage-project-knowledge/SKILL.md)
+- [.dialogue.yml Schema](product/config/knowledge.schema.json)
+- [.dialogue.yml Template](product/templates/.dialogue.yml)
+- [Dialogue Knowledge Skill](product/skills/dialogue-knowledge/SKILL.md)
 - [Knowledge Management Protocol](product/protocol/knowledge-management-protocol.md)
 
 ## Development validation

@@ -4,13 +4,13 @@
 
 ## Initial product scope
 
-プロジェクトリポジトリのルートに`.knowledge.yml`を置き、Agent Skillが設定されたGit repositoryを共有Knowledge Repositoryとして発見する。Agentはそこから現在の知識を参照し、依頼された変更を編集し、変更理由を知識側へ残す。
+プロジェクトリポジトリのルートに`.dialogue.yml`を置き、Agent Skillが設定されたGit repositoryを共有Knowledge Repositoryとして発見する。Agentはそこから現在の知識を参照し、依頼された変更を編集し、変更理由を知識側へ残す。
 
 ```text
 Project Repository
-  └── .knowledge.yml
+  └── .dialogue.yml
           ↓
-Manage Project Knowledge Skill
+Dialogue Knowledge Skill
           ↓
 Knowledge Git Repository
   ├── current state
@@ -20,7 +20,7 @@ Knowledge Git Repository
 
 v1の必須範囲は次のとおり。
 
-- `.knowledge.yml`の探索と検証
+- `.dialogue.yml`の探索と検証
 - Git remote、ref、document rootの解決
 - Knowledge Repositoryの取得と更新
 - Activeな知識の参照
@@ -31,9 +31,9 @@ Actor Identity、署名付きApproval、RAG、Git以外のBackendは必須範囲
 
 ## Deliverables
 
-- `config/knowledge.schema.json`: `.knowledge.yml` v1契約
-- `templates/.knowledge.yml`: 導入用テンプレート
-- `skills/manage-project-knowledge/`: Agent Skill
+- `config/knowledge.schema.json`: `.dialogue.yml` v1契約
+- `templates/.dialogue.yml`: 導入用テンプレート
+- `skills/dialogue-knowledge/`: Agent Skill
 - `protocol/`: Governance、Management Protocol、任意profile、Schema
 
 開発用テスト、設計履歴、検証スクリプトは`../development/`に置く。

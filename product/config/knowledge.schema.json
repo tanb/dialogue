@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://dialogue.local/config/knowledge.schema.json",
-  "title": "Dialogue .knowledge.yml v1",
+  "title": "Dialogue .dialogue.yml v1",
   "type": "object",
   "required": ["version", "source"],
   "properties": {

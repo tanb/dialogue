@@ -15,7 +15,7 @@ RESOLVER = (
     REPO_ROOT
     / "product"
     / "skills"
-    / "manage-project-knowledge"
+    / "dialogue-knowledge"
     / "scripts"
     / "resolve-source"
 )
