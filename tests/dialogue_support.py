@@ -1,7 +1,7 @@
-"""テスト共通のパス定義とヘルパー。
+"""Shared path definitions and helpers for tests.
 
-``tests/support/`` (Ruby フィクスチャのディレクトリ) との import 衝突を避けるため、
-モジュール名は ``dialogue_support`` とする。
+To avoid an import collision with ``tests/support/`` (the Ruby fixtures directory),
+the module is named ``dialogue_support``.
 """
 
 from __future__ import annotations
@@ -26,5 +26,5 @@ CHECKER = (
     / "check-authority"
 )
 
-# resolve-source は Python 製の product 成果物であり、テスト用 venv の Python で駆動する。
+# resolve-source is a Python product deliverable, driven by the test venv's Python.
 requires_git = shutil.which("git") is None

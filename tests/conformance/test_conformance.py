@@ -1,9 +1,9 @@
-"""Conformance のケース検証。
+"""Conformance case validation.
 
-- ``test_case_matches_expected`` は Python 版 evaluate が各ケースの ``expected`` を
-  満たすことを確認する。
-- ``test_runner_reports_all_cases_passed`` は Conformance ランナーが全ケースを
-  PASS として報告することを確認する。
+- ``test_case_matches_expected`` verifies that the Python evaluate satisfies each
+  case's ``expected``.
+- ``test_runner_reports_all_cases_passed`` verifies that the Conformance runner
+  reports all cases as PASS.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ PY_RUNNER = os.path.join(SCRIPTS, "check_conformance.py")
 
 
 def test_cases_exist():
-    assert CASE_PATHS, "conformance ケースが見つからない"
+    assert CASE_PATHS, "no conformance cases found"
 
 
 @pytest.mark.parametrize("path", CASE_PATHS, ids=lambda p: os.path.basename(p))

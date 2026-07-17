@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # GitHub Actions のバージョン更新
+  # GitHub Actions version updates
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -9,7 +9,7 @@ updates:
       - "dependencies"
       - "github-actions"
 
-  # Python 依存（uv プロジェクト）の更新
+  # Python dependency updates (uv project)
   - package-ecosystem: "uv"
     directory: "/development"
     schedule:

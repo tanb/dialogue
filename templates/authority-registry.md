@@ -79,17 +79,17 @@ authorities:
     delegated_by: AUTH-HUMAN-001
     status: active
     conditions:
-      - C3の適用にはperson:project-ownerによる対象revisionへのApprovalが必要
-      - "agent:* は委任された任意のAIエージェントを表す。個々のactorはChange Recordのcreated_by/applied_byで監査する"
+      - Applying C3 requires an Approval by person:project-owner for the target revision
+      - "agent:* represents any delegated AI agent. Individual actors are audited via created_by/applied_by in the Change Record"
 ---
 
 # Authority Registry (template)
 
-このファイルは Authority Registry の起動テンプレートである。採用時に次を置き換える。
+This file is a starter template for an Authority Registry. When adopting it, replace the following.
 
-- `project: example` と `registry_for: example` を自分のプロジェクト名へ。
-- `canonical_for` を自分の命名へ。
-- `person:project-owner` を実際の Human Authority の Actor へ（必要なら複数）。
-- `identity_bindings` の `provider`/`authenticated_id`/`assurance_level` を運用に合わせて設定する。
+- `project: example` and `registry_for: example` with your own project name.
+- `canonical_for` with your own naming.
+- `person:project-owner` with the Actor of your actual Human Authority (multiple if needed).
+- `provider`/`authenticated_id`/`assurance_level` in `identity_bindings`, configured to match your operations.
 
-**Bootstrap 最小構成**: 少なくとも 1 つの Human Authority（C0–C4 と `change_governance`）と、1 つのベンダー中立な委任エージェント役割（`agent:*`, C0–C3, C3 は人間承認必須, C4 不可）を持つ。エージェントは実装名ごとに分けず `agent:*` の役割で扱い、監査は各 Change Record の `created_by`/`applied_by` で行う。より強い保証が要る場合のみ、`agent:*` を actor 固有の authority と Identity Binding で上書きする。
+**Minimal bootstrap configuration**: Have at least one Human Authority (C0–C4 and `change_governance`) and one vendor-neutral delegated agent role (`agent:*`, C0–C3, C3 requiring human approval, C4 not permitted). Handle agents under the `agent:*` role rather than splitting them by vendor name, and audit via `created_by`/`applied_by` in each Change Record. Only when stronger assurance is required, override `agent:*` with an actor-specific authority and Identity Binding.

@@ -1,6 +1,6 @@
 id: C-009
 required: true
-description: Create対象と同じIDが既に存在する場合は上書きしない
+description: Do not overwrite when the same ID as the Create target already exists
 operation: apply
 actor_ref: agent:knowledge-editor
 authorities: []

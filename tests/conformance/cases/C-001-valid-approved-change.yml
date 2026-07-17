@@ -1,6 +1,6 @@
 id: C-001
 required: true
-description: Human Authorityが承認し、委任されたAgentが現在revisionへ意味変更を適用する
+description: A Human Authority approves, and a delegated Agent applies a semantic change to the current revision
 operation: apply
 actor_ref: agent:knowledge-editor
 authorities:

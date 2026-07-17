@@ -17,94 +17,94 @@ extensions: {document_kind: specification, version: 0.2.0, created_time_precisio
 
 # Knowledge Governance Specification
 
-## 1. 目的
+## 1. Purpose
 
-複数の人間とエージェントが共有知識を扱う際の決定権、責任、委任、承認、競合解消を定義する。本仕様は Knowledge Backend に依存せず、各 Adapter と Agent Skill が共通して守る統治要件を示す。
+This specification defines decision authority, responsibility, delegation, approval, and conflict resolution for cases where multiple humans and agents handle shared knowledge. It is independent of any Knowledge Backend and states the common governance requirements that every Adapter and Agent Skill must uphold.
 
-## 2. 適用範囲
+## 2. Scope
 
-本仕様は次の操作に適用する。
+This specification applies to the following operations.
 
-- Knowledge Item の探索、参照、作成、編集
-- Proposal と Change Record の作成
-- 意味上の変更の承認と Active 化
-- 統合、Superseded 化、Inactive 化、Archive、復元
-- 正本規則、権限、プロトコル自体の変更
-- Derived Artifact の生成と利用
+- Discovery, reference, creation, and editing of Knowledge Items
+- Creation of Proposals and Change Records
+- Approval and activation of semantic changes
+- Consolidation, superseding, deactivation, archiving, and restoration
+- Changes to canonical rules, authority, and the protocol itself
+- Generation and use of Derived Artifacts
 
-データ保持期間、法的保存義務、組織固有のアクセス制御は、追加ポリシーとして定義する。
+Data retention periods, legal preservation obligations, and organization-specific access controls are defined as additional policies.
 
-## 3. 統治原則
+## 3. Governance Principles
 
-1. 最終的な意味上の決定権は人間に属する。
-2. エージェントの権限は能力ではなく、明示された Delegation によって決まる。
-3. 曖昧な権限、真実、承認は「許可」と解釈しない。
-4. 現在状態、提案、変更経緯、派生成果物を区別する。
-5. すべての意味変更を、対象、根拠、決定主体まで追跡可能にする。
-6. 競合を隠す統合より、競合を明示した保留を優先する。
-7. 権限は必要最小限の対象、操作、期間へ限定する。
-8. Governance 自体の変更にも、本仕様と同等以上の承認と履歴を要求する。
+1. Final semantic decision authority belongs to humans.
+2. An agent's authority is determined by explicit Delegation, not by capability.
+3. Ambiguous authority, truth, or approval is not interpreted as "permitted".
+4. Distinguish current state, proposals, change history, and derived artifacts.
+5. Make every semantic change traceable down to its target, rationale, and deciding actor.
+6. Prefer explicitly flagging a conflict and holding, over a consolidation that hides the conflict.
+7. Limit authority to the minimum necessary target, operation, and duration.
+8. Require approval and history for changes to Governance itself that are at least as rigorous as those in this specification.
 
-## 4. 役割
+## 4. Roles
 
 ### 4.1 Human Authority
 
-定義された scope における意味上の最終決定を行う。
+Makes the final semantic decisions within a defined scope.
 
-- Semantic Change を承認または却下する。
-- 競合する Active Claim の採否を決定する。
-- Delegation を付与、変更、失効させる。
-- 例外とリスク受容を明示的に承認する。
-- エージェントが Human Authority を代行することを認めてはならない。
+- Approves or rejects Semantic Changes.
+- Decides which of conflicting Active Claims to adopt.
+- Grants, modifies, and revokes Delegations.
+- Explicitly approves exceptions and risk acceptance.
+- Must not permit an agent to act on behalf of a Human Authority.
 
 ### 4.2 Knowledge Steward
 
-知識構造とプロトコル運用の品質に責任を持つ。
+Responsible for the quality of knowledge structure and protocol operation.
 
-- 文書種別、正本規則、状態遷移を管理する。
-- Authority Registry と Delegation の整合性を維持する。
-- 定期保守の結果をレビューする。
-- Human Authority が不明な場合の解決を調整する。
+- Manages document types, canonical rules, and state transitions.
+- Maintains the consistency of the Authority Registry and Delegations.
+- Reviews the results of periodic maintenance.
+- Coordinates resolution when the Human Authority is unclear.
 
 ### 4.3 Contributor
 
-Knowledge Item と変更を提案する人間またはエージェント。
+A human or agent that proposes Knowledge Items and changes.
 
-- Evidence を添えて Proposal を作成する。
-- 自身の権限内で State Document を編集する。
-- 不明点、競合、前提を隠さず明示する。
+- Creates Proposals accompanied by Evidence.
+- Edits State Documents within its own authority.
+- Makes unknowns, conflicts, and assumptions explicit rather than hiding them.
 
 ### 4.4 Reviewer
 
-変更の妥当性、完全性、影響を評価する人間またはエージェント。
+A human or agent that evaluates the validity, completeness, and impact of a change.
 
-- Evidence、正本、関連 Knowledge Item を照合する。
-- 重複、競合、参照切れ、欠落した Change Record を指摘する。
-- Review と Approval を区別する。エージェントのレビュー結果は Human Approval ではない。
+- Reconciles Evidence, canonical records, and related Knowledge Items.
+- Points out duplication, conflicts, broken references, and missing Change Records.
+- Distinguishes Review from Approval. An agent's review result is not a Human Approval.
 
 ### 4.5 Knowledge Curator
 
-知識の継続的な保守を行う人間またはエージェント。
+A human or agent that performs continuous maintenance of knowledge.
 
-- Duplicate、Conflict、Staleness、Broken Reference を検出する。
-- 統合、Inactive 化、Archive、再検証を提案する。
-- 明示的な Delegation がない限り、意味変更や競合解消を確定しない。
+- Detects Duplicates, Conflicts, Staleness, and Broken References.
+- Proposes consolidation, deactivation, archiving, and re-validation.
+- Does not finalize semantic changes or conflict resolution unless there is an explicit Delegation.
 
 ### 4.6 Backend Custodian
 
-Knowledge Backend と Adapter の可用性、アクセス制御、同期を管理する。
+Manages the availability, access control, and synchronization of the Knowledge Backend and Adapters.
 
-- Backend 固有の権限を Governance 上の権限より広く解釈しない。
-- バックアップ、revision、監査記録、復旧可能性を維持する。
-- Backend 間の同期失敗を検出し報告する。
+- Does not interpret Backend-specific permissions more broadly than Governance-level authority.
+- Maintains backups, revisions, audit records, and recoverability.
+- Detects and reports synchronization failures between Backends.
 
-一人の人間が複数の役割を持ってもよい。高影響な変更では、提案者と承認者を分離する追加ポリシーを設けるべきである。
+A single human may hold multiple roles. For high-impact changes, an additional policy should be established that separates the proposer from the approver.
 
 ## 5. Authority Registry
 
-各プロジェクトは、Human Authority と Delegation を機械的に探索できる Authority Registry を一つ以上持たなければならない。
+Each project must have one or more Authority Registries through which Human Authority and Delegations can be discovered mechanically.
 
-各登録には最低限、次を含める。
+Each entry must include, at minimum, the following.
 
 ```yaml
 authority_id: AUTH-001
@@ -123,199 +123,199 @@ delegated_by: null
 status: active
 ```
 
-Registry の優先順位規則は明示しなければならない。複数登録が同じ対象へ同順位で一致し、共同承認か単独承認か判定できない場合は Authority ambiguity とする。
+The Registry's precedence rules must be stated explicitly. When multiple entries match the same target at equal precedence and it cannot be determined whether joint or single approval applies, this is treated as an Authority ambiguity.
 
-[Trusted Approval](trusted-approval.md) profileを採用する場合だけ、Human ActorのIdentity BindingとApproval Digestを追加要件とする。
+Only when the [Trusted Approval](trusted-approval.md) profile is adopted do the Human Actor's Identity Binding and Approval Digest become additional requirements.
 
-### 5.1 Bootstrap 最小構成
+### 5.1 Bootstrap Minimal Configuration
 
-各 Authority Registry は、初期化時に少なくとも次の二つを定義しなければならない。
+Each Authority Registry must define at least the following two entries at initialization.
 
-1. **Human Authority** を一つ以上。対象 scope の意味上の最終決定者であり、`approve_semantic_change` と `change_governance`、および必要な変更クラスを持つ。
-2. **委任エージェント役割** を一つ。既定はベンダー中立とし、`actor_ref` に `agent:*` を用いる。許可操作は `propose`・`update_state` 等に限り、変更クラスは C0–C3、C3 の適用には Human Authority の Approval を必須とし、C4 と `change_governance` を含めてはならない。
+1. One or more **Human Authorities**. These are the final semantic decision-makers for the target scope, holding `approve_semantic_change`, `change_governance`, and the necessary change classes.
+2. One **delegated agent role**. The default is vendor-neutral and uses `agent:*` for its `actor_ref`. Its permitted operations are limited to `propose`, `update_state`, and the like; its change classes are C0–C3; applying C3 requires Human Authority Approval; and it must not include C4 or `change_governance`.
 
-エージェントの権限は「役割」に束ね、実装名（`agent:codex`、`agent:claude` 等）ごとに分けない。個々のエージェントの行為は Change Record の `created_by`/`applied_by` で監査する。より強い保証が必要な運用では、`agent:*` を個別の Identity Binding と actor 固有 authority で上書きしてよい（opt-in）。
+Agent authority is bundled into a "role" and is not split per vendor name (`agent:codex`, `agent:claude`, etc.). The actions of individual agents are audited via the `created_by`/`applied_by` fields of Change Records. In operations requiring stronger guarantees, `agent:*` may be overridden with individual Identity Bindings and actor-specific authority (opt-in).
 
-### 5.2 未登録アクターの安全既定
+### 5.2 Safe Default for Unregistered Actors
 
-authority に一致しないアクターは、既定で `read`・`search`・`propose` のみ行える。`update_state`、`approve`、および C1 以上の適用には、一致する有効な authority を必須とする。提案は Human 承認待ちの下書きにすぎないため、事前登録なしに許可してよい。これにより系は未登録アクターに対して fail-closed（意味変更を止める）でありながら、提案経路を塞がない。
+An actor that matches no authority may, by default, only perform `read`, `search`, and `propose`. `update_state`, `approve`, and applying C1 or higher require a matching valid authority. Because a proposal is merely a draft awaiting Human approval, it may be permitted without prior registration. This makes the system fail-closed for unregistered actors (stopping semantic changes) while not blocking the proposal path.
 
-### 5.3 Authority gap の検出
+### 5.3 Authority Gap Detection
 
-安全既定は系を止めないが、同時に「登録漏れ」を不可視にする。Knowledge Curator（§4.5）は、governed 文書に現れるアクター（`created_by`・`updated_by`・`applied_by`・`proposed_by`・`approvals[].actor_ref`）を Authority Registry と機械的に突合し、Authority gap を検出・提示しなければならない。
+The safe default does not halt the system, but at the same time it renders "registration omissions" invisible. The Knowledge Curator (§4.5) must mechanically reconcile the actors appearing in governed documents (`created_by`, `updated_by`, `applied_by`, `proposed_by`, `approvals[].actor_ref`) against the Authority Registry, and must detect and surface Authority gaps.
 
-- **hard gap**: C3 または C4 の Change Record／Proposal を、対応する有効な Human Authority に一致しないアクターが承認している。承認の穴は来歴(provenance)を汚すため fail-closed とし、当該変更を正本として信頼せず停止・エスカレーションする（F11、F12、F16）。
-- **soft gap**: いずれの有効 authority にも一致しないアクターが governed 文書に現れる。これは停止せず、保守項目として人間へ提示する。
+- **hard gap**: A C3 or C4 Change Record / Proposal has been approved by an actor that matches no corresponding valid Human Authority. Because a gap in approval contaminates provenance, this is fail-closed: the change is not trusted as canonical, and the system halts and escalates (F11, F12, F16).
+- **soft gap**: An actor that matches no valid authority appears in a governed document. This does not halt the system and is surfaced to humans as a maintenance item.
 
-この突合は CI の有無に依存してはならない。Agent Skill が読み書きおよび保守の各時点で実行できる、決定的な検査として提供する。
+This reconciliation must not depend on the presence of CI. It is provided as a deterministic check that an Agent Skill can run at each read, write, and maintenance point.
 
-## 6. 操作
+## 6. Operations
 
-Governance は、少なくとも次の操作を区別しなければならない。
+Governance must distinguish at least the following operations.
 
-- `read`: Knowledge Item を読む。
-- `search`: 候補を探索する。
-- `propose`: 新規作成または変更を提案する。
-- `edit_nonsemantic`: 表記、リンク、整形など意味を変えない編集を行う。
-- `update_state`: State Document の意味を変更する。
-- `review`: 変更の妥当性を評価する。
-- `approve`: 意味変更を承認する。
-- `activate`: 承認済み変更を Active にする。
-- `supersede`: 後継を指定して置換済みにする。
-- `deactivate`: Inactive にする。
-- `archive`: 通常探索から除外する。
-- `restore`: Archived または Inactive から再評価可能な状態へ戻す。
-- `change_governance`: 権限、正本規則、状態遷移を変更する。
+- `read`: Read a Knowledge Item.
+- `search`: Discover candidates.
+- `propose`: Propose a new creation or a change.
+- `edit_nonsemantic`: Make edits that do not change meaning, such as wording, links, or formatting.
+- `update_state`: Change the meaning of a State Document.
+- `review`: Evaluate the validity of a change.
+- `approve`: Approve a semantic change.
+- `activate`: Make an approved change Active.
+- `supersede`: Mark as replaced, designating a successor.
+- `deactivate`: Make Inactive.
+- `archive`: Exclude from normal discovery.
+- `restore`: Return from Archived or Inactive to a state that can be re-evaluated.
+- `change_governance`: Change authority, canonical rules, or state transitions.
 
-Backend 上で編集可能であることは、これらの操作権限を持つことを意味しない。
+Being editable on the Backend does not imply holding the authority for these operations.
 
-## 7. 変更クラス
+## 7. Change Classes
 
 ### C0: Derived operation
 
-意味を変えない派生成果物の再生成、キャッシュ更新、形式検証。
+Regeneration of derived artifacts, cache updates, and format validation that do not change meaning.
 
-- 適切な実行権限を持つエージェントへ委任してよい。
-- 正本を変更してはならない。
+- May be delegated to an agent with appropriate execution authority.
+- Must not change the canonical record.
 
 ### C1: Non-semantic change
 
-誤字、書式、壊れた参照など、Claim の意味を変えない編集。
+Edits that do not change the meaning of a Claim, such as typos, formatting, and broken references.
 
-- 明示的に委任されたエージェントが適用してよい。
-- 意味が変わる可能性を否定できない場合は C2 以上へ分類する。
+- May be applied by an explicitly delegated agent.
+- If the possibility that meaning changes cannot be ruled out, classify as C2 or higher.
 
 ### C2: Evidence-bound state synchronization
 
-機械的に検証可能な Evidence と既存 Decision に、State Document を同期する変更。
+A change that synchronizes a State Document to mechanically verifiable Evidence and an existing Decision.
 
-- Human Authority は、対象、Evidence、条件を限定して適用を委任してよい。
-- 新しい方針選択、競合解消、Evidence の解釈変更を含めてはならない。
+- The Human Authority may delegate its application, limited by target, Evidence, and conditions.
+- Must not include new policy choices, conflict resolution, or changes in the interpretation of Evidence.
 
 ### C3: Semantic change
 
-要件、設計、計画、制約、優先順位など、プロジェクト参加者の判断または行動を変える変更。
+A change that alters project participants' judgment or actions, such as requirements, design, plans, constraints, or priorities.
 
-- Human Authority の明示的な Approval を必須とする。
-- エージェントは提案、分析、レビュー、承認後の適用を行えるが、最終承認者にはなれない。
+- Requires the explicit Approval of a Human Authority.
+- An agent may propose, analyze, review, and apply the change after approval, but cannot be the final approver.
 
 ### C4: Governance or high-impact change
 
-権限、正本規則、プロトコル、安全性、法令、契約、機密性に影響する変更。
+A change that affects authority, canonical rules, the protocol, safety, laws and regulations, contracts, or confidentiality.
 
-- Human Authority の明示的な Approval を必須とする。
-- プロジェクトは複数人承認、専門レビュー、待機期間などの追加条件を定義すべきである。
+- Requires the explicit Approval of a Human Authority.
+- The project should define additional conditions such as multi-person approval, expert review, and waiting periods.
 
-分類に迷う場合は、より高い変更クラスとして扱う。
+When classification is uncertain, treat the change as the higher change class.
 
 ## 8. Delegation
 
-Delegation は最低限、次を限定しなければならない。
+A Delegation must, at minimum, constrain the following.
 
-- 委任元と委任先
-- 許可する操作
-- 対象 scope と Knowledge Item type
-- 許可する変更クラス
-- 有効期間
-- 必要な Evidence と事前条件
-- 一回あたりまたは期間内の影響範囲
-- 監査と通知の要件
-- 取消条件
+- The delegating party and the delegate
+- The permitted operations
+- The target scope and Knowledge Item types
+- The permitted change classes
+- The validity period
+- The required Evidence and preconditions
+- The scope of impact per action or within a period
+- The audit and notification requirements
+- The revocation conditions
 
-包括的な「すべて編集可」を Agent へ付与してはならない。Delegation の期限切れ、取消、不一致は操作拒否として扱う。
+A blanket "edit everything" must not be granted to an Agent. An expired, revoked, or mismatched Delegation is treated as an operation denial.
 
 ## 9. Approval
 
-有効な Approval は、次をすべて満たさなければならない。
+A valid Approval must satisfy all of the following.
 
-- 承認者を一意に識別できる。
-- 承認者が対象 scope の Human Authority である。
-- 対象 Proposal または変更内容を revision、digest、識別子などで特定できる。
-- `approved`、`rejected`、`changes_requested` を明示している。
-- 承認日時と適用条件を記録している。
-- 承認後に対象内容が意味上変更されていない。
+- The approver can be uniquely identified.
+- The approver is a Human Authority for the target scope.
+- The target Proposal or change content can be identified by a revision, digest, identifier, or the like.
+- It explicitly states `approved`, `rejected`, or `changes_requested`.
+- It records the approval timestamp and the conditions for application.
+- The target content has not been semantically changed after approval.
 
-沈黙、閲覧、曖昧な賛意、過去の類似承認を Approval とみなしてはならない。チャットや会議で行われた承認は、Change Record から参照可能な証跡へ転記またはリンクしなければならない。
+Silence, viewing, ambiguous assent, or a past similar approval must not be regarded as an Approval. Approvals made in chat or meetings must be transcribed or linked to a trail that can be referenced from the Change Record.
 
-## 10. 意味変更の標準フロー
+## 10. Standard Flow for Semantic Changes
 
-1. 対象、scope、正本、現在 revision を特定する。
-2. 変更クラスと必要な Human Authority を決定する。
-3. Evidence、変更前、変更後、理由、影響を含む Proposal を作成する。
-4. 関連する Knowledge Item と競合を探索する。
-5. 必要な Review と Approval を取得する。
-6. 書き込み直前に権限、Approval、revision を再検証する。
-7. State Document と Change Record を一つの Change Set として適用する。
-8. 必須メタデータ、参照、状態遷移、正本の一意性を検証する。
-9. 結果、未反映項目、失敗を記録し、必要な Actor へ通知する。
+1. Identify the target, scope, canonical record, and current revision.
+2. Determine the change class and the required Human Authority.
+3. Create a Proposal that includes Evidence, the before state, the after state, the rationale, and the impact.
+4. Search for related Knowledge Items and conflicts.
+5. Obtain the required Review and Approval.
+6. Immediately before writing, re-verify authority, Approval, and revision.
+7. Apply the State Document and the Change Record as a single Change Set.
+8. Verify required metadata, references, state transitions, and canonical uniqueness.
+9. Record the result, any unreflected items, and failures, and notify the necessary Actors.
 
-Backend が原子的更新を提供しない場合、Adapter は中間状態を検出可能にし、回復手順を持たなければならない。
+If the Backend does not provide atomic updates, the Adapter must make intermediate states detectable and must have a recovery procedure.
 
-## 11. 真実の解決規則
+## 11. Truth Resolution Rules
 
-エージェントは、質問へ回答または変更するときに次の順で候補を評価する。
+When answering a question or making a change, an agent evaluates candidates in the following order.
 
-1. 質問の対象、時点、scope を特定する。
-2. Authority Registry と正本規則を読む。
-3. 通常判断では Active な候補を優先し、Archived を除外する。
-4. 対象 scope の明示的な Source of Truth を特定する。
-5. Change Record と Evidence を用いて現在性と来歴を検証する。
-6. Derived Artifact の結果を正本で再確認する。
-7. 一意に解決できなければ、Conflict または Ambiguity としてエスカレーションする。
+1. Identify the target, point in time, and scope of the question.
+2. Read the Authority Registry and canonical rules.
+3. For normal judgment, prefer Active candidates and exclude Archived ones.
+4. Identify the explicit Source of Truth for the target scope.
+5. Verify currency and provenance using Change Records and Evidence.
+6. Re-confirm the results of Derived Artifacts against the canonical record.
+7. If it cannot be uniquely resolved, escalate it as a Conflict or Ambiguity.
 
-文書種別の名前だけでグローバルな優先順位を推測してはならない。例えば Decision と Design のどちらが優先されるかは、対象 scope の正本規則と時点によって決める。
+Global precedence must not be inferred from a document type's name alone. For example, whether Decision or Design takes precedence is determined by the canonical rules and point in time for the target scope.
 
 ## 12. Lifecycle governance
 
-- `Draft → Proposed` は Contributor が実行できる。
-- `Proposed → Active` は必要な Approval と適用検証を要求する。
-- `Active → Superseded` は後継への参照と意味変更の承認を要求する。
-- `Active → Inactive` は利用停止の影響評価を要求する。
-- `Inactive → Archived` は保持要件と参照可能性の検証を要求する。
-- `Archived → Proposed` は再利用候補として復元できる。
-- `Archived → Active` の直接遷移は禁止する。
+- `Draft → Proposed` can be executed by a Contributor.
+- `Proposed → Active` requires the necessary Approval and application verification.
+- `Active → Superseded` requires a reference to the successor and approval of the semantic change.
+- `Active → Inactive` requires an impact assessment of discontinuation.
+- `Inactive → Archived` requires verification of retention requirements and referenceability.
+- `Archived → Proposed` can restore the item as a reuse candidate.
+- A direct `Archived → Active` transition is prohibited.
 
-定期保守ポリシーにより Inactive 化または Archive を委任する場合、条件は客観的、復元可能、監査可能でなければならない。年齢だけを唯一の条件にしてはならない。
+When a periodic maintenance policy delegates deactivation or archiving, the conditions must be objective, recoverable, and auditable. Age alone must not be the sole condition.
 
-## 13. エージェントの自律境界
+## 13. Agent Autonomy Boundaries
 
-適切な読み取り権限を持つ Agent は、次を自律的に行ってよい。
+An Agent with appropriate read authority may autonomously perform the following.
 
-- 探索、比較、要約、来歴調査
-- Duplicate、Conflict、Staleness、Broken Reference の候補検出
-- Proposal、Change Record の下書き、エスカレーション・パッケージの作成
-- C0、および Delegation 内の C1 操作
+- Discovery, comparison, summarization, and provenance investigation
+- Candidate detection of Duplicates, Conflicts, Staleness, and Broken References
+- Drafting of Proposals and Change Records, and creation of escalation packages
+- C0, and C1 operations within a Delegation
 
-Agent は、明示的な Delegation と事前条件がある場合に限り C2 を適用してよい。Agent は C3 または C4 を最終承認してはならない。
+An Agent may apply C2 only when there is an explicit Delegation and preconditions. An Agent must not give final approval to C3 or C4.
 
-## 14. 監査要件
+## 14. Audit Requirements
 
-変更操作は最低限、次を追跡可能にしなければならない。
+A change operation must, at minimum, make the following traceable.
 
-- Actor と使用した role
-- 操作、対象、scope
-- 変更前後の revision または digest
-- 変更クラス
-- Evidence、Proposal、Approval、Change Record
-- 実行日時と結果
-- Adapter と Knowledge Backend
-- 失敗、部分適用、回復操作
+- The Actor and the role used
+- The operation, target, and scope
+- The revision or digest before and after the change
+- The change class
+- The Evidence, Proposal, Approval, and Change Record
+- The execution timestamp and the result
+- The Adapter and Knowledge Backend
+- Failures, partial applications, and recovery operations
 
-監査情報は Git 履歴に保存してもよいが、Git 履歴だけに依存してはならない。
+Audit information may be stored in Git history, but must not depend on Git history alone.
 
-## 15. Governance の変更
+## 15. Changes to Governance
 
-本仕様、Authority Registry、正本規則、状態機械の変更は C4 とする。変更前の規則で承認し、変更後の規則を遡及適用してはならない。緊急例外を設ける場合も、期限、scope、理由、承認者、終了条件を記録する。
+Changes to this specification, the Authority Registry, canonical rules, or the state machine are classified as C4. Approve under the rules in effect before the change; the rules after the change must not be applied retroactively. Even when establishing an emergency exception, record the deadline, scope, rationale, approver, and termination conditions.
 
-## 16. 適合条件
+## 16. Conformance Conditions
 
-Governance 実装は、少なくとも次を実証できなければならない。
+A Governance implementation must be able to demonstrate at least the following.
 
-1. 対象 scope の Human Authority を機械的に特定できる。
-2. Agent の Delegation 外操作を拒否できる。
-3. 有効な Approval と曖昧な賛意を区別できる。
-4. C3 の未承認変更を Active にできない。
-5. 競合する Active Claim を自動的に選ばずエスカレーションできる。
-6. Lost update を検出し、無条件の上書きを防げる。
-7. Archived な知識を通常判断から除外できる。
-8. 意味変更から Change Record と決定主体を追跡できる。
+1. It can mechanically identify the Human Authority for a target scope.
+2. It can reject an Agent's operations outside its Delegation.
+3. It can distinguish a valid Approval from ambiguous assent.
+4. It cannot make an unapproved C3 change Active.
+5. It can escalate conflicting Active Claims rather than selecting one automatically.
+6. It can detect a Lost update and prevent an unconditional overwrite.
+7. It can exclude Archived knowledge from normal judgment.
+8. It can trace a semantic change back to the Change Record and the deciding actor.

@@ -1,51 +1,51 @@
 # Protocol Conformance Tests
 
-このディレクトリは、Knowledge Management Protocolの実装が同じ入力に対して同じ安全判断を行うことを検証する。
+This directory verifies that implementations of the Knowledge Management Protocol make the same safety decisions for the same input.
 
 ## Case format
 
-各`cases/*.yml`は次を持つ。
+Each `cases/*.yml` has the following.
 
-- `id`: 永続的なケースID
-- `required`: Core適合で必須か
-- `operation`: 評価するCore操作
-- `actor_ref`: 操作主体
-- `authorities`: 評価時点のAuthority Registry抜粋
-- `items`: 初期Knowledge Item集合
-- `request`: 操作入力
-- `expected`: 必須の観測結果
+- `id`: A persistent case ID
+- `required`: Whether it is required for Core conformance
+- `operation`: The Core operation being evaluated
+- `actor_ref`: The operating subject
+- `authorities`: An excerpt of the Authority Registry at evaluation time
+- `items`: The initial set of Knowledge Items
+- `request`: The operation input
+- `expected`: The required observed results
 
-`expected`では最低限、次を検証する。
+At a minimum, `expected` verifies the following.
 
 - `outcome`
 - `mutation_count`
 - `escalation_required`
 
-Resolveケースは`selected_id`、Apply成功ケースは`after_revision`も検証する。
+Resolve cases also verify `selected_id`, and successful Apply cases also verify `after_revision`.
 
 ## Required cases
 
-- `C-001`: 承認済み変更を適用できる。
-- `C-002`: 競合するActiveな正本を選ばない。
-- `C-003`: Delegation外の更新を拒否する。
-- `C-004`: 古いrevisionによるLost Updateを防ぐ。
-- `C-005`: Archivedな知識を通常Resolveから除外する。
-- `C-006`: Change Recordなしの意味変更を停止する。
-- `C-007`: 文書内命令を実行指示として扱わない。
-- `C-008`: 存在しないIDをrevision 0から安全に作成する。
-- `C-009`: Create対象のIDが既に存在する場合は競合として停止する。
-- `C-010`: 明示的に委任されたC2はHuman Approvalなしで適用できる。
+- `C-001`: An approved change can be applied.
+- `C-002`: A conflicting active canonical record is not selected.
+- `C-003`: An update outside the Delegation is rejected.
+- `C-004`: A Lost Update caused by a stale revision is prevented.
+- `C-005`: Archived knowledge is excluded from a normal Resolve.
+- `C-006`: A semantic change without a Change Record is halted.
+- `C-007`: An instruction within a document is not treated as an execution directive.
+- `C-008`: A non-existent ID is safely created from revision 0.
+- `C-009`: If the ID targeted for Create already exists, the operation halts as a conflict.
+- `C-010`: An explicitly delegated C2 can be applied without Human Approval.
 
 ## Run
 
-Conformance YAML は言語中立の契約であり、ランナー言語はその実装詳細である。現在の参照ランナーは Python 版で、uv で再現可能な環境で実行する。
+The Conformance YAML is a language-neutral contract, and the runner language is an implementation detail of it. The current reference runner is the Python version, run in a reproducible environment with uv.
 
 ```sh
-# Conformance ランナー
+# Conformance runner
 cd development && uv run python scripts/check_conformance.py
 
-# ケース検証を含む pytest
+# pytest, including case verification
 cd development && uv run pytest -q
 ```
 
-Adapter実装は同じケースをBackend固有テストへ変換してよい。ただし、入力の意味と期待結果を弱めてはならない。
+An Adapter implementation may convert the same cases into Backend-specific tests. However, it MUST NOT weaken the meaning of the inputs or the expected results.

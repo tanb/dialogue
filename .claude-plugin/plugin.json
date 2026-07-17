@@ -1,7 +1,7 @@
 {
   "name": "dialogue",
   "version": "0.1.0",
-  "description": "共有 Knowledge Repository を .dialogue.yml で発見し、決定の単一正本を保つ Agent Skill（dialogue-knowledge）。競合は人間へ Escalation し、陳腐化・重複を継続的に整理する。",
+  "description": "An Agent Skill (dialogue-knowledge) that discovers a shared Knowledge Repository via .dialogue.yml and keeps a single source of truth for decisions. Conflicts are escalated to a human, and staleness and duplication are continuously reconciled.",
   "author": {
     "name": "Tomonori Tanabe",
     "url": "https://github.com/tanb"

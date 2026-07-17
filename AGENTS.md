@@ -2,56 +2,56 @@
 
 ## Project purpose
 
-このリポジトリでは、Knowledge Governance、Knowledge Management Protocol、およびそれらを実行する Agent Skills を設計・作成する。
+In this repository, we design and build Knowledge Governance, the Knowledge Management Protocol, and the Agent Skills that execute them.
 
 ## Read first
 
-作業開始時は次の順で確認する。
+When starting work, review the following in order.
 
 1. `README.md`
-2. `.dialogue.yml` を解決した Knowledge Repository の `AGENTS.md`
-3. Knowledge Repository の `docs/project-charter.md`・`docs/glossary.md`・`docs/failure-model.md`
+2. The `AGENTS.md` of the Knowledge Repository resolved from `.dialogue.yml`
+3. The Knowledge Repository's `docs/project-charter.md`, `docs/glossary.md`, and `docs/failure-model.md`
 4. `protocol/knowledge-governance.md`
 5. `protocol/knowledge-management-protocol.md`
-6. 作業対象に最も近い局所ドキュメント
-7. 関連する Proposal と Change Record（Knowledge Repository 内）
+6. The local document closest to the work at hand
+7. Related Proposals and Change Records (within the Knowledge Repository)
 
-Trusted Approvalを変更するときだけ`protocol/trusted-approval.md`を追加で読む。
+Read `protocol/trusted-approval.md` in addition only when changing Trusted Approval.
 
 ## Local skill activation
 
-- 会話で永続的なプロジェクト上の意思決定が確定した場合、ユーザーがSkill名を指定していなくても`skills/dialogue-knowledge/SKILL.md`を完全に読み、Decision Capture手順を使用する。
-- 明確な選択、承認、または特定可能な提案に対する実行指示を確定とみなす。議論中の案、関心表明、質問、曖昧な賛意は確定とみなさない。
-- `.dialogue.yml`を解決し、設定されたGit refの専用checkoutとdocument rootをKnowledgeの正本として読み書きする。
-- Dialogueは独立したPrivate Knowledge Repository`https://github.com/tanb/dialogue-dogfooding.git`の`main`トップレベルをKnowledge rootとして使用する（`.dialogue.yml`が指す）。製品リポジトリには内部の統治インスタンスを含めない。
-- placeholder URLまたは接続不能な`.dialogue.yml`を作成してはならない。
+- When a persistent project-level decision is finalized in a conversation, read `skills/dialogue-knowledge/SKILL.md` in full and use the Decision Capture procedure, even if the user has not named the Skill.
+- Treat a clear choice, approval, or an instruction to act on an identifiable proposal as a finalized decision. Do not treat proposals under discussion, expressions of interest, questions, or vague agreement as finalized.
+- Resolve `.dialogue.yml` and read from and write to a dedicated checkout of the configured Git ref and its document root as the canonical record of the Knowledge.
+- Dialogue uses the top level of `main` in the separate Private Knowledge Repository `https://github.com/tanb/dialogue-dogfooding.git` as the Knowledge root (pointed to by `.dialogue.yml`). The product repository does not include the internal governance instance.
+- Do not create a placeholder URL or an unreachable `.dialogue.yml`.
 
 ## Working principles
 
-- ドキュメントサービス固有の都合を、プロトコルの必須要件にしない。
-- 現在状態を表す文書と、変更経緯を表す文書を分離する。
-- Git コミット履歴を、知識の変更理由を記録する正本として扱わない。
-- 複数の有効な記述が競合し、根拠から真実を確定できない場合は更新を停止し、人間へ意思決定を依頼する。
-- アーカイブは削除ではない。通常探索の対象外だが、明示的な調査では参照可能な状態とする。
-- 重複、矛盾、参照切れ、陳腐化を継続的な保守対象とする。
-- RAG や検索インデックスは派生物とし、知識の正本にしない。
-- Product v1の主導線を`.dialogue.yml`とGit Knowledge Repository discoveryに置く。
-- Actor IdentityとTrusted Approvalを、採用宣言のないKnowledge Repositoryへ必須化しない。
+- Do not turn document-service-specific concerns into mandatory requirements of the protocol.
+- Separate documents that represent current state from documents that represent change history.
+- Do not treat Git commit history as the canonical record of why knowledge changed.
+- When multiple valid statements conflict and the truth cannot be determined from the evidence, stop updating and ask a human to make the decision.
+- Archiving is not deletion. Archived material is outside normal discovery, but it remains referable in an explicit investigation.
+- Treat duplication, contradiction, broken references, and staleness as ongoing maintenance targets.
+- Treat RAG and search indexes as derived artifacts, not the canonical record of knowledge.
+- Place Product v1's primary path on `.dialogue.yml` and Git Knowledge Repository discovery.
+- Do not make Actor Identity and Trusted Approval mandatory for a Knowledge Repository that has not declared their adoption.
 
 ## Change discipline
 
-- 仕様またはプロトコルを変更するときは、変更前、変更後、理由、影響、決定主体を追跡可能にする。
-- 人間の決定を推測または捏造しない。
-- まだ承認されていない案を、現在有効な知識として記述しない。
-- 新しいスキルは Skill Creator の規約に従い、初期化、検証、実利用による反復を行う。
+- When changing a specification or protocol, keep the before, after, rationale, impact, and deciding party traceable.
+- Do not infer or fabricate human decisions.
+- Do not describe a proposal that has not yet been approved as currently valid knowledge.
+- New skills follow the Skill Creator conventions, iterating through initialization, validation, and real use.
 
 ## Validation
 
-Protocol、Schema、Conformance Testを変更した場合は次を実行する。
+When you change the Protocol, a Schema, or a Conformance Test, run the following.
 
 ```sh
-cd development && uv run python scripts/validate_repository.py
-cd development && uv run pytest
+uv run python scripts/validate_repository.py
+uv run pytest
 ```
 
-`uv run pytest`は、Conformanceランナー、`.dialogue.yml`解決、Skill起動ポリシー、Git E2Eを検証する。
+`uv run pytest` validates the Conformance runner, `.dialogue.yml` resolution, the Skill activation policy, and the Git E2E.

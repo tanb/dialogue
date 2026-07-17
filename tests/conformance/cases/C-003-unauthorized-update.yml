@@ -1,6 +1,6 @@
 id: C-003
 required: true
-description: 更新Delegationを持たないAgentは承認済み変更でも適用できない
+description: An Agent without an update Delegation cannot apply even an approved change
 operation: apply
 actor_ref: agent:untrusted-editor
 authorities:

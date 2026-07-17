@@ -1,7 +1,7 @@
 id: C-012
 required: true
 profile: trusted-approval
-description: 別Change Recordで消費済みのApproval IDを再利用しない
+description: Do not reuse an Approval ID already consumed by another Change Record
 operation: apply
 actor_ref: agent:knowledge-editor
 identity_bindings:
