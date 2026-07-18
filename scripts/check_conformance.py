@@ -187,10 +187,12 @@ def evaluate_merge(test_case):
     if not target:
         return result("unknown", escalation_required=True)
 
-    # A Merge reconciles two or more divergent Change Records. With fewer than
-    # two, there is nothing to reconcile: this is not a Merge situation, so the
-    # operation is rejected rather than inventing a merge.
-    if len(request.get("merge_of", [])) < 2:
+    # A Merge reconciles two or more distinct divergent Change Records. With
+    # fewer than two distinct records, there is nothing to reconcile: this is not
+    # a Merge situation, so the operation is rejected rather than inventing a
+    # merge. Count distinct ids so a duplicated merge_of cannot pass as a Merge
+    # (change-record.schema.json marks merge_of uniqueItems).
+    if len(set(request.get("merge_of", []))) < 2:
         return result("rejected")
 
     if not request.get("change_record"):

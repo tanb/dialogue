@@ -39,6 +39,7 @@ Resolve cases also verify `selected_id`, and successful Apply and Merge cases al
 - `C-015`: A Merge classified below C3 is not applied.
 - `C-016`: A Merge without a valid Human Approval fixed to the merge proposal revision is not applied.
 - `C-017`: A Merge that names fewer than two Change Records has nothing to reconcile and is rejected.
+- `C-020`: A Merge whose `merge_of` names the same Change Record twice has only one distinct record and is rejected.
 
 ## Adapter-level cases (`required: false`)
 
