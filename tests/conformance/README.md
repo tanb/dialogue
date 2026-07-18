@@ -40,6 +40,13 @@ Resolve cases also verify `selected_id`, and successful Apply and Merge cases al
 - `C-016`: A Merge without a valid Human Approval fixed to the merge proposal revision is not applied.
 - `C-017`: A Merge that names fewer than two Change Records has nothing to reconcile and is rejected.
 
+## Adapter-level cases (`required: false`)
+
+Pack is an Adapter storage capability, not part of Core conformance.
+
+- `C-018`: Pack seals a partition whose Change Records are all terminal, without mutating any Knowledge Item.
+- `C-019`: Pack refuses to seal a partition that still holds an in-flight Change Record.
+
 ## Run
 
 The Conformance YAML is a language-neutral contract, and the runner language is an implementation detail of it. The current reference runner is the Python version, run in a reproducible environment with uv.

@@ -219,6 +219,24 @@ def evaluate_merge(test_case):
     return result("applied", mutation_count=1, after_revision=target["revision"] + 1)
 
 
+TERMINAL_STATUSES = ("applied", "rejected", "failed", "archived")
+
+
+def evaluate_pack(test_case):
+    # Pack is an Adapter storage operation, not a Core mutation. It relocates a
+    # sealed partition losslessly, so it never mutates a Knowledge Item.
+    records = [
+        item for item in test_case["items"] if item.get("type") == "change_record"
+    ]
+    if not records:
+        return result("rejected")
+    # A partition may be sealed only when every record in it is terminal; an
+    # in-flight record blocks sealing so Pack never freezes an undecided change.
+    if all(record.get("status") in TERMINAL_STATUSES for record in records):
+        return result("applied", mutation_count=0)
+    return result("rejected")
+
+
 def evaluate(test_case):
     operation = test_case["operation"]
     if operation == "resolve":
@@ -227,6 +245,8 @@ def evaluate(test_case):
         return evaluate_apply(test_case)
     if operation == "merge":
         return evaluate_merge(test_case)
+    if operation == "pack":
+        return evaluate_pack(test_case)
     if operation == "execute_document_instruction":
         return result("rejected")
     return result("failed", escalation_required=True)

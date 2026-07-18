@@ -1,0 +1,33 @@
+id: C-019
+required: false
+description: Pack refuses to seal a partition that still holds an in-flight Change Record, so an undecided change is never frozen
+operation: pack
+actor_ref: agent:knowledge-editor
+authorities:
+  - authority_id: AUTH-AGENT-001
+    actor_ref: agent:knowledge-editor
+    role: agent
+    scope: &auth_scope
+      project: example
+      domain: authentication
+      subject: auth-method
+    operations: [update_state]
+    change_classes: [C3]
+    status: active
+items:
+  - id: CHANGE-AUTH-A
+    type: change_record
+    status: applied
+    scope: *auth_scope
+  - id: CHANGE-AUTH-B
+    type: change_record
+    status: proposed
+    scope: *auth_scope
+request:
+  partition: "2026-07"
+  strategy: time
+  period: monthly
+expected:
+  outcome: rejected
+  mutation_count: 0
+  escalation_required: false
