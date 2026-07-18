@@ -1,0 +1,6 @@
+interface:
+  display_name: "Dialogue History"
+  short_description: "Reconcile divergent Change Records and Pack closed history"
+  default_prompt: "Use $dialogue-history to reconcile divergent Change Records with a Merge and to Pack the closed history of the Knowledge Repository."
+policy:
+  allow_implicit_invocation: false

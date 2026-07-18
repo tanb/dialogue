@@ -1,7 +1,7 @@
 {
   "name": "dialogue",
   "version": "0.1.0",
-  "description": "An Agent Skill (dialogue-knowledge) that discovers a shared Knowledge Repository via .dialogue.yml and keeps a single source of truth for decisions. Conflicts are escalated to a human, and staleness and duplication are continuously reconciled.",
+  "description": "Agent Skills that discover a shared Knowledge Repository via .dialogue.yml and keep a single source of truth for decisions. dialogue-knowledge manages current state; dialogue-history reconciles divergent Change Records (Merge) and Packs closed history. Conflicts are escalated to a human, and staleness and duplication are continuously reconciled.",
   "author": {
     "name": "Tomonori Tanabe",
     "url": "https://github.com/tanb"

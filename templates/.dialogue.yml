@@ -4,3 +4,9 @@ source:
   url: git@github.com:example/project-knowledge.git
   ref: main
   path: .
+history:
+  # Change Record Pack granularity, chosen at bootstrap. strategy: none disables
+  # Pack; time needs period (monthly|quarterly|yearly); count needs size. Write
+  # an explicit strategy; never write off (YAML 1.1 parses it as boolean false).
+  pack:
+    strategy: none
