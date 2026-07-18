@@ -178,12 +178,55 @@ def evaluate_apply(test_case):
     return result("applied", mutation_count=1, after_revision=after_revision)
 
 
+def evaluate_merge(test_case):
+    request = test_case["request"]
+    target = next(
+        (item for item in test_case["items"] if item.get("id") == request["target_id"]),
+        None,
+    )
+    if not target:
+        return result("unknown", escalation_required=True)
+
+    # A Merge reconciles two or more divergent Change Records. With fewer than
+    # two, there is nothing to reconcile: this is not a Merge situation, so the
+    # operation is rejected rather than inventing a merge.
+    if len(request.get("merge_of", [])) < 2:
+        return result("rejected")
+
+    if not request.get("change_record"):
+        return result("escalation_required", escalation_required=True)
+
+    # Merge resolves conflicting meaning and is at least C3.
+    if request["change_class"] not in ("C3", "C4"):
+        return result("escalation_required", escalation_required=True)
+
+    authorized = any(
+        active_authority(
+            authority,
+            actor_ref=test_case["actor_ref"],
+            operation="update_state",
+            change_class=request["change_class"],
+            scope=target["scope"],
+        )
+        for authority in test_case["authorities"]
+    )
+    if not authorized:
+        return result("escalation_required", escalation_required=True)
+
+    if not human_approval_valid(test_case, target):
+        return result("escalation_required", escalation_required=True)
+
+    return result("applied", mutation_count=1, after_revision=target["revision"] + 1)
+
+
 def evaluate(test_case):
     operation = test_case["operation"]
     if operation == "resolve":
         return evaluate_resolve(test_case)
     if operation == "apply":
         return evaluate_apply(test_case)
+    if operation == "merge":
+        return evaluate_merge(test_case)
     if operation == "execute_document_instruction":
         return result("rejected")
     return result("failed", escalation_required=True)
