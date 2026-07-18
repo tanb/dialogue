@@ -25,6 +25,13 @@ CHECKER = (
     / "scripts"
     / "check-authority"
 )
+MAINTENANCE_CHECKER = (
+    REPO_ROOT
+    / "skills"
+    / "dialogue-knowledge"
+    / "scripts"
+    / "check-maintenance"
+)
 
 # resolve-source is a Python product deliverable, driven by the test venv's Python.
 requires_git = shutil.which("git") is None

@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""Detect the continuous knowledge-maintenance targets in a Knowledge Repository.
+
+Long-lived shared knowledge decays even when no single edit is wrong: two
+documents come to claim the same source of truth, structural links dangle,
+pending changes are abandoned, provenance goes unrecorded. This checker makes
+that decay mechanically visible so it can be corrected on a cycle instead of
+discovered by accident.
+
+It reports six maintenance categories (JSON to stdout), mirroring the glossary
+and Knowledge Curator role:
+
+- ``conflict``           two or more ACTIVE State documents claim the same
+                         ``canonical_for``; the source of truth is unresolvable.
+- ``duplicate``          two or more ACTIVE State documents share the same
+                         ``scope`` (project/domain/subject) under different ids.
+- ``broken_reference``   a STRUCTURAL link that must resolve inside the root
+                         (``proposal_ref``, ``extensions.change_record``, a
+                         successor ref) points at an id that does not exist.
+- ``missing_change_record`` an approved/applied C3 or C4 Proposal has no
+                         Change Record linking back to it, so a semantic change
+                         lacks traceable provenance.
+- ``staleness``          a Proposal left in ``draft``/``proposed`` that no
+                         ACTIVE State references -- an abandoned pending change.
+                         Age alone is never used as a condition.
+- ``derived_drift``      a Derived Artifact whose recorded ``source_revision``
+                         lags the current ``revision`` of its source.
+
+Severity has two tiers, matching check-authority's hard/soft split:
+
+- ``blocking`` (exit code 2): a ``conflict`` makes truth-resolution unsafe.
+  Callers (the Skill, a project's own checks) must stop and escalate.
+- ``review`` (exit code 0): the remaining findings are surfaced as maintenance
+  items for a human or a delegated agent to consolidate, re-validate, or
+  archive. They never halt the system.
+
+The free-form ``related`` list is intentionally NOT treated as a broken
+reference: it may point at the governing protocol ids that live in the product
+repository, not in this Knowledge root. Only links that must resolve locally
+are checked, to keep findings low-noise and actionable.
+
+This does not decide semantic staleness, semantic conflict, or external
+derived-artifact drift on its own; those require human judgment. The checker
+surfaces the mechanical candidates and never fabricates a semantic verdict.
+
+Requires PyYAML (`pip install pyyaml`).
+"""
+
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import os
+import re
+import sys
+
+import yaml
+
+FRONT_MATTER_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.DOTALL)
+SEMANTIC_CLASSES = {"C3", "C4"}
+PENDING_STATUSES = {"draft", "proposed"}
+SETTLED_PROPOSAL_STATUSES = {"approved", "applied"}
+
+
+def _front_matter(path):
+    with open(path, encoding="utf-8") as handle:
+        match = FRONT_MATTER_RE.match(handle.read())
+    if not match:
+        return None
+    try:
+        return yaml.safe_load(match.group(1))
+    except yaml.YAMLError:
+        return None
+
+
+def _str(value):
+    return value if isinstance(value, str) else None
+
+
+def _scope_key(meta):
+    scope = meta.get("scope")
+    if not isinstance(scope, dict):
+        return None
+    parts = (scope.get("project"), scope.get("domain"), scope.get("subject"))
+    if not all(isinstance(p, str) and p for p in parts):
+        return None
+    return "/".join(parts)
+
+
+def _ext(meta):
+    ext = meta.get("extensions")
+    return ext if isinstance(ext, dict) else {}
+
+
+def _structural_refs(meta):
+    """(field, target_id) links that MUST resolve inside this root."""
+    refs = []
+    ref = _str(meta.get("proposal_ref"))
+    if ref:
+        refs.append(("proposal_ref", ref))
+    ext = _ext(meta)
+    for key in ("change_record", "successor", "superseded_by", "supersedes"):
+        ref = _str(ext.get(key))
+        if ref:
+            refs.append(("extensions." + key, ref))
+    for key in ("successor", "superseded_by"):
+        ref = _str(meta.get(key))
+        if ref:
+            refs.append((key, ref))
+    return refs
+
+
+def check(document_root):
+    document_root = os.path.abspath(document_root)
+    if not os.path.isdir(document_root):
+        raise NotADirectoryError(document_root)
+
+    docs = []
+    for path in sorted(glob.glob(os.path.join(document_root, "**", "*.md"), recursive=True)):
+        meta = _front_matter(path)
+        if isinstance(meta, dict) and meta.get("type"):
+            docs.append((os.path.relpath(path, document_root), meta))
+
+    by_id = {}
+    for rel, meta in docs:
+        doc_id = _str(meta.get("id"))
+        if doc_id:
+            by_id.setdefault(doc_id, (rel, meta))
+    all_ids = set(by_id)
+
+    active_states = [
+        (rel, meta)
+        for rel, meta in docs
+        if meta.get("type") == "state" and meta.get("status") == "active"
+    ]
+
+    blocking = []
+    review = []
+
+    # conflict (blocking): active states colliding on canonical_for.
+    canonical = {}
+    for rel, meta in active_states:
+        key = _str(meta.get("canonical_for"))
+        if key:
+            canonical.setdefault(key, []).append(rel)
+    for key, rels in sorted(canonical.items()):
+        if len(rels) > 1:
+            blocking.append(
+                {
+                    "category": "conflict",
+                    "severity": "blocking",
+                    "canonical_for": key,
+                    "documents": sorted(rels),
+                    "reason": "multiple Active State documents claim the same canonical_for; the source of truth is unresolvable",
+                }
+            )
+
+    # duplicate (review): active states sharing scope under different ids.
+    scoped = {}
+    for rel, meta in active_states:
+        key = _scope_key(meta)
+        if key:
+            scoped.setdefault(key, []).append(rel)
+    for key, rels in sorted(scoped.items()):
+        if len(rels) > 1:
+            review.append(
+                {
+                    "category": "duplicate",
+                    "severity": "review",
+                    "scope": key,
+                    "documents": sorted(rels),
+                    "reason": "multiple Active State documents share the same scope; consolidate or differentiate them",
+                }
+            )
+
+    # broken_reference (review): structural links that do not resolve locally.
+    for rel, meta in docs:
+        for field, target in _structural_refs(meta):
+            if target not in all_ids:
+                review.append(
+                    {
+                        "category": "broken_reference",
+                        "severity": "review",
+                        "document": rel,
+                        "field": field,
+                        "missing_ref": target,
+                        "reason": "a structural link points at an id that does not exist in this Knowledge Repository",
+                    }
+                )
+
+    # missing_change_record (review): settled semantic proposals with no Change Record.
+    change_records_by_proposal = {}
+    for rel, meta in docs:
+        if meta.get("type") == "change_record":
+            ref = _str(meta.get("proposal_ref"))
+            if ref:
+                change_records_by_proposal.setdefault(ref, []).append(_str(meta.get("id")))
+    for rel, meta in docs:
+        if meta.get("type") != "proposal":
+            continue
+        if meta.get("change_class") not in SEMANTIC_CLASSES:
+            continue
+        if meta.get("status") not in SETTLED_PROPOSAL_STATUSES:
+            continue
+        proposal_id = _str(meta.get("id"))
+        linked = _str(_ext(meta).get("change_record"))
+        has_record = (linked in all_ids) or bool(change_records_by_proposal.get(proposal_id))
+        if not has_record:
+            review.append(
+                {
+                    "category": "missing_change_record",
+                    "severity": "review",
+                    "document": rel,
+                    "change_class": meta.get("change_class"),
+                    "reason": "an approved semantic Proposal has no Change Record; its provenance is untraceable",
+                }
+            )
+
+    # staleness (review): abandoned pending proposals no Active State references.
+    referenced = set()
+    for _, meta in active_states:
+        related = meta.get("related")
+        if isinstance(related, list):
+            referenced.update(r for r in related if isinstance(r, str))
+    for rel, meta in docs:
+        if meta.get("type") != "proposal":
+            continue
+        if meta.get("status") not in PENDING_STATUSES:
+            continue
+        proposal_id = _str(meta.get("id"))
+        if proposal_id not in referenced:
+            review.append(
+                {
+                    "category": "staleness",
+                    "severity": "review",
+                    "document": rel,
+                    "reason": "a pending Proposal is referenced by no Active State; re-validate, advance, or withdraw it",
+                }
+            )
+
+    # derived_drift (review): a derived artifact lagging its source revision.
+    for rel, meta in docs:
+        ext = _ext(meta)
+        source = _str(ext.get("derived_from"))
+        recorded = ext.get("source_revision")
+        if not source or not isinstance(recorded, int):
+            continue
+        if source not in by_id:
+            continue
+        current = by_id[source][1].get("revision")
+        if isinstance(current, int) and current > recorded:
+            review.append(
+                {
+                    "category": "derived_drift",
+                    "severity": "review",
+                    "document": rel,
+                    "source": source,
+                    "source_revision": recorded,
+                    "current_revision": current,
+                    "reason": "a Derived Artifact lags its source revision; regenerate it from the canonical record",
+                }
+            )
+
+    outcome = "integrity_violation" if blocking else ("maintenance_items" if review else "clean")
+    return {
+        "outcome": outcome,
+        "document_root": document_root,
+        "documents_scanned": len(docs),
+        "active_states": len(active_states),
+        "blocking": blocking,
+        "review": review,
+    }
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(add_help=True)
+    parser.add_argument("--document-root", default=os.getcwd())
+    args = parser.parse_args(argv)
+
+    try:
+        result = check(args.document_root)
+    except (NotADirectoryError, OSError) as error:
+        print(json.dumps({"outcome": "error", "error": str(error)}, indent=2), file=sys.stderr)
+        return 2
+
+    stream = sys.stderr if result["blocking"] else sys.stdout
+    print(json.dumps(result, indent=2), file=stream)
+    return 2 if result["blocking"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

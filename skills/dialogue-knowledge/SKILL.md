@@ -78,7 +78,7 @@ The v1 discovery workflow does not require Actor Identity or Trusted Approval. A
 
 ## Maintain knowledge continuously
 
-Shared knowledge decays even when no one edits it: decisions are superseded elsewhere, references break, and duplicate or contradictory statements accumulate. Treat detection and correction of this decay as an ongoing cycle, not a one-time cleanup. Run it during maintenance passes and opportunistically whenever you read or edit shared knowledge.
+Shared knowledge decays even when no one edits it: decisions are superseded elsewhere, references break, and duplicate or contradictory statements accumulate. Detecting and correcting this decay is required to manage knowledge over the long term, not optional cleanup. Run it during maintenance passes and opportunistically whenever you read or edit shared knowledge.
 
 Detect maintenance targets:
 
@@ -88,6 +88,16 @@ Detect maintenance targets:
 - Broken references — links to moved, archived, or deleted documents, or to missing Evidence.
 - Missing Change Records — a semantic change applied to an Active document with no separate Change Record, which leaves the change without traceable provenance.
 - Derived-artifact drift — RAG indexes, caches, or summaries that no longer match the canonical record. Treat these as derived, never as the canonical source.
+
+Run `scripts/check-maintenance` (relative to this Skill directory) against the resolved document root to detect these mechanically. Like authority reconciliation, this does not depend on the project running CI:
+
+```sh
+python3 scripts/check-maintenance --document-root /path/to/knowledge-root
+```
+
+- A `blocking` finding (a `conflict`: two or more Active State documents claim the same `canonical_for`) is fail-closed. Stop, do not treat either document as the source of truth, and escalate to a human. The checker exits non-zero.
+- `review` findings (duplicate, broken reference, missing Change Record, staleness, derived-artifact drift) are surfaced as maintenance items, not blockers.
+- The checker reports mechanical candidates only. It never decides semantic staleness, semantic conflict, or external derived-artifact drift on its own; confirm those with a human before acting.
 
 Correct within authority:
 
