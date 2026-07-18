@@ -30,6 +30,15 @@
         "proposal_ref": {
           "$ref": "common.schema.json#/$defs/itemId"
         },
+        "merge_of": {
+          "description": "When present, this Change Record reconciles two or more divergent Change Records (a Merge, analogous to a merge migration). It does not rewrite or renumber them; it appends a single reconciled successor.",
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/itemId"
+          },
+          "minItems": 2,
+          "uniqueItems": true
+        },
         "change_class": {
           "enum": ["C0", "C1", "C2", "C3", "C4"]
         },
@@ -62,6 +71,15 @@
               "after_revision": {
                 "type": ["integer", "null"],
                 "minimum": 1
+              },
+              "reconciles": {
+                "description": "On a Merge target, the divergent revisions of this canonical target that the reconciled after_revision supersedes. Duplicates are allowed: concurrent changes from the same base revision each produce the same revision number.",
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "minItems": 2
               },
               "result": {
                 "enum": ["pending", "applied", "failed", "not_attempted"]
@@ -157,6 +175,18 @@
             "properties": {
               "approvals": {
                 "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["merge_of"]
+          },
+          "then": {
+            "properties": {
+              "change_class": {
+                "enum": ["C3", "C4"]
               }
             }
           }

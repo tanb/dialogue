@@ -94,6 +94,70 @@ def test_rejects_path_outside_repository(tmp_path):
     assert "must stay inside" in error["error"]
 
 
+_SOURCE = (
+    "version: 1\n"
+    "source:\n"
+    "  type: git\n"
+    "  url: git@example.com:team/knowledge.git\n"
+)
+
+
+def test_history_defaults_to_none_when_absent(tmp_path):
+    root = _write_project(tmp_path, _SOURCE)
+    result = _run_resolver(root)
+
+    assert result["history"] == {"pack": {"strategy": "none"}}
+
+
+def test_history_pack_time_requires_period(tmp_path):
+    root = _write_project(
+        tmp_path,
+        _SOURCE + "history:\n  pack:\n    strategy: time\n    period: monthly\n",
+    )
+    result = _run_resolver(root)
+
+    assert result["history"] == {"pack": {"strategy": "time", "period": "monthly"}}
+
+
+def test_history_pack_count_requires_size(tmp_path):
+    root = _write_project(
+        tmp_path,
+        _SOURCE + "history:\n  pack:\n    strategy: count\n    size: 500\n",
+    )
+    result = _run_resolver(root)
+
+    assert result["history"] == {"pack": {"strategy": "count", "size": 500}}
+
+
+def test_rejects_history_time_without_period(tmp_path):
+    root = _write_project(
+        tmp_path, _SOURCE + "history:\n  pack:\n    strategy: time\n"
+    )
+    error = _run_rejected(root)
+
+    assert "period must be" in error["error"]
+
+
+def test_rejects_history_strategy_off_yaml_boolean_trap(tmp_path):
+    # YAML 1.1 parses a bare `off` as boolean false; the resolver must reject it
+    # rather than silently disabling Pack under a misleading token.
+    root = _write_project(
+        tmp_path, _SOURCE + "history:\n  pack:\n    strategy: off\n"
+    )
+    error = _run_rejected(root)
+
+    assert "strategy must be none, time, or count" in error["error"]
+
+
+def test_rejects_unknown_history_field(tmp_path):
+    root = _write_project(
+        tmp_path, _SOURCE + "history:\n  retention: forever\n"
+    )
+    error = _run_rejected(root)
+
+    assert "unknown history fields" in error["error"]
+
+
 def test_rejects_unknown_source_field(tmp_path):
     root = _write_project(
         tmp_path,
