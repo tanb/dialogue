@@ -45,7 +45,7 @@ npx skills add tanb/dialogue
 
 ## Repository layout
 
-- [skills/](skills/): the distributed Agent Skill (`dialogue-knowledge`)
+- [skills/](skills/): the distributed Agent Skills (`dialogue-knowledge` for the current-state plane, `dialogue-history` for Change Record Merge and Pack)
 - [protocol/](protocol/): the specifications for Knowledge Governance and the Knowledge Management Protocol
 - [schemas/](schemas/): the JSON Schema for `.dialogue.yml` and managed documents
 - [templates/](templates/): the `.dialogue.yml` template for adoption and the Authority Registry template
@@ -60,6 +60,7 @@ Dialogue's own Knowledge (design knowledge, Proposals, Change Records, Authority
 - [.dialogue.yml Schema](schemas/knowledge.schema.json)
 - [.dialogue.yml Template](templates/.dialogue.yml)
 - [Dialogue Knowledge Skill](skills/dialogue-knowledge/SKILL.md)
+- [Dialogue History Skill](skills/dialogue-history/SKILL.md)
 - [Knowledge Management Protocol](protocol/knowledge-management-protocol.md)
 
 ## Development validation

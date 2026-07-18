@@ -9,11 +9,17 @@ source:
   url: git@github.com:example/project-knowledge.git
   ref: main
   path: .
+history:
+  pack:
+    strategy: none        # none | time | count
+    # period: monthly     # strategy=time: monthly | quarterly | yearly
+    # size: 500           # strategy=count: seal after N terminal Change Records
 ```
 
 - `url` identifies the Git Knowledge Repository and must not contain secrets.
 - `ref` selects the shared branch, tag, or commit and defaults to `main`.
 - `path` selects the document root inside the checkout and defaults to `.`.
+- `history.pack` selects the Change Record [Pack](../../../protocol/knowledge-management-protocol.md#78-pack-adapter-capability) granularity. `strategy: none` disables Pack; `time` requires `period`; `count` requires `size`. bootstrap always writes an explicit `strategy`, so absence means "undecided" (treated as `none`), not a deliberate opt-out. Do not write `off`: under YAML 1.1 it parses as boolean `false`.
 - Unknown fields are rejected so misspellings do not silently change behavior.
 
 ## Core knowledge roles

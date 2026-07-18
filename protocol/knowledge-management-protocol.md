@@ -7,11 +7,11 @@ scope:
   project: dialogue
   domain: governance
   subject: knowledge-management-protocol
-revision: 4
+revision: 5
 created_at: "2026-07-16T00:00:00+09:00"
-updated_at: "2026-07-16T04:00:43+09:00"
+updated_at: "2026-07-18T00:00:00+09:00"
 created_by: agent:codex
-updated_by: agent:codex
+updated_by: agent:claude
 related:
   - GOVERNANCE-001
   - STATE-TRUSTED-APPROVAL-001
@@ -20,11 +20,11 @@ owners:
   - person:project-owner
 extensions:
   document_kind: specification
-  version: 0.2.0
+  version: 0.3.0
   created_time_precision: date
 ---
 
-# Knowledge Management Protocol v0.2
+# Knowledge Management Protocol v0.3
 
 ## 1. Purpose
 
@@ -162,6 +162,10 @@ applied_by: agent:knowledge-editor
 
 The decided content of a Change Record that has reached `status: applied` must not be overwritten. Corrections are made with a new Change Record.
 
+#### 5.3.1 Merge
+
+When two or more Change Records independently advance the same canonical target from the same base revision — a divergence, typically produced by concurrent branches or checkouts — they must not be renumbered, rebased, or overwritten. Reconcile them with a **Merge**: a new Change Record whose `merge_of` lists the divergent Change Records, and whose target records the reconciled `after_revision` together with the superseded divergent revisions in `reconciles`. A Merge is decided under the normal Review, Approval, and Apply flow and, because it resolves conflicting meaning, is at least C3. A Merge appends a single reconciled successor; it never mutates the records it reconciles, so it does not conflict with the immutability rule above. Change Records that touch different canonical targets do not diverge and require no Merge.
+
 ### 5.4 Authority Registry
 
 Represents Human Authority and Delegation. A change to the Registry is treated as C4.
@@ -206,15 +210,17 @@ Proposal:
                    └→ withdrawn
 
 Change Record:
-  draft → proposed → approved → applied
-                   ├→ rejected
-                   └→ failed
+  draft → proposed → approved → applied → archived
+                   ├→ rejected → archived
+                   └→ failed → archived
 
 Authority Registry:
   draft → proposed → active → superseded → archived
 ```
 
-Moving directly to `archived` from any arbitrary state must not be allowed. Deletion is not a Lifecycle operation; it is an administrative operation governed by a separately defined retention policy.
+Moving directly to `archived` from any arbitrary state must not be allowed. A Change Record may enter `archived` only from a terminal state (`applied`, `rejected`, or `failed`) under a retention policy ([7.6](#76-deactivate-and-archive)); archiving excludes it from normal discovery but preserves its decided content and keeps it referable, so it does not conflict with [5.3](#53-change-record). Deletion is not a Lifecycle operation; it is an administrative operation governed by a separately defined retention policy.
+
+A Merge ([5.3.1](#531-merge)) introduces no new state: it is an ordinary Change Record that follows the `draft → proposed → approved → applied` path. Pack ([7.8](#78-pack-adapter-capability)) is likewise not a Lifecycle transition; it relocates already-terminal Change Records without changing their state.
 
 ## 7. Core Operations
 
@@ -267,6 +273,17 @@ Compare Duplicate candidates and present, as a Proposal, the canonical record to
 ### 7.7 Restore
 
 An Archived Knowledge Item is returned to `proposed` and subjected to re-evaluation against current Evidence, conflicts, and Authority. It must not be returned directly to `active`.
+
+### 7.8 Pack (Adapter capability)
+
+Pack relocates the Change Records of a closed partition into a smaller number of physical objects — for example, an append-only pack file plus a manifest — so that a long-lived history does not accumulate an unbounded number of files. It is a storage-layout operation performed by the Adapter, not a Core Lifecycle transition, and Core mandates only the invariants below.
+
+- **Lossless.** The decided content of every packed Change Record is preserved byte-for-byte and is verifiable by content hash. Pack must not summarize, squash, or collapse records. The Change Record set remains the canonical ledger; a Pack must never substitute a derived summary for it.
+- **Seal precondition.** A partition may be sealed only when every Change Record in it is terminal (`applied`, `rejected`, `failed`, or `archived`). An in-flight record (`draft`, `proposed`, or approved-but-not-applied) blocks sealing so that Pack never freezes an undecided change.
+- **Referability.** After Pack, the ID, provenance, Approvals, and successor and `merge_of` references of every packed record remain resolvable through the manifest. Packed records are excluded from normal discovery and are included only in explicit historical investigation, exactly as for Archive ([7.6](#76-deactivate-and-archive)).
+- **Immutability preserved.** Pack changes physical layout only and never rewrites decided content, so it does not conflict with [5.3](#53-change-record). Packing is relocation, not deletion.
+
+Partitioning granularity is deployment configuration, not part of Core. An implementation selects it through the `history.pack` setting in `.dialogue.yml` — `strategy: time` with a `period`, or `strategy: count` with a `size` — and `strategy: none` disables Pack. The readable per-record sequence number resets at each partition boundary, so it is an intra-partition ordering hint and never overflows.
 
 ## 8. Operation Result
 

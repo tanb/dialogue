@@ -32,6 +32,42 @@
         }
       },
       "additionalProperties": false
+    },
+    "history": {
+      "type": "object",
+      "required": ["pack"],
+      "properties": {
+        "pack": {
+          "type": "object",
+          "required": ["strategy"],
+          "oneOf": [
+            {
+              "properties": {
+                "strategy": { "const": "none" }
+              },
+              "required": ["strategy"],
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "strategy": { "const": "time" },
+                "period": { "enum": ["monthly", "quarterly", "yearly"] }
+              },
+              "required": ["strategy", "period"],
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "strategy": { "const": "count" },
+                "size": { "type": "integer", "minimum": 1 }
+              },
+              "required": ["strategy", "size"],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false

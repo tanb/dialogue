@@ -9,7 +9,7 @@
     {
       "name": "dialogue",
       "source": "./",
-      "description": "An Agent Skill that discovers a shared Knowledge Repository via .dialogue.yml and provides a single source of truth for decisions, human Escalation of conflicts, and reconciliation of staleness and duplication.",
+      "description": "Agent Skills that discover a shared Knowledge Repository via .dialogue.yml and provide a single source of truth for decisions, human Escalation of conflicts, reconciliation of staleness and duplication, and change-history maintenance (Change Record Merge and lossless Pack).",
       "category": "engineering",
       "keywords": [
         "knowledge-governance",

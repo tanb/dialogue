@@ -23,6 +23,53 @@ class Rejected(Exception):
     """A validation failure that should be reported as outcome=rejected."""
 
 
+def _resolve_history(payload):
+    """Validate the optional history.pack contract and return its effective form.
+
+    A missing history block is legacy and behaves as strategy=none. bootstrap
+    always writes an explicit strategy, so absence means "undecided", not "off".
+    """
+
+    history = payload.get("history")
+    if history is None:
+        return {"pack": {"strategy": "none"}}
+    if not isinstance(history, dict):
+        raise Rejected("history must contain an object")
+    if set(history.keys()) - {"pack"}:
+        raise Rejected("unknown history fields")
+
+    pack = history.get("pack")
+    if not isinstance(pack, dict):
+        raise Rejected("history.pack must contain an object")
+
+    strategy = pack.get("strategy")
+    if strategy not in {"none", "time", "count"}:
+        raise Rejected("history.pack.strategy must be none, time, or count")
+
+    if strategy == "none":
+        if set(pack.keys()) - {"strategy"}:
+            raise Rejected("history.pack.strategy=none takes no other fields")
+        return {"pack": {"strategy": "none"}}
+
+    if strategy == "time":
+        if set(pack.keys()) - {"strategy", "period"}:
+            raise Rejected("history.pack.strategy=time takes only period")
+        period = pack.get("period")
+        if period not in {"monthly", "quarterly", "yearly"}:
+            raise Rejected(
+                "history.pack.period must be monthly, quarterly, or yearly"
+            )
+        return {"pack": {"strategy": "time", "period": period}}
+
+    # strategy == "count"
+    if set(pack.keys()) - {"strategy", "size"}:
+        raise Rejected("history.pack.strategy=count takes only size")
+    size = pack.get("size")
+    if not isinstance(size, int) or isinstance(size, bool) or size < 1:
+        raise Rejected("history.pack.size must be an integer >= 1")
+    return {"pack": {"strategy": "count", "size": size}}
+
+
 def resolve(project_root, config):
     project_root = os.path.abspath(project_root)
     config_path = os.path.abspath(
@@ -41,7 +88,7 @@ def resolve(project_root, config):
         raise Rejected(".dialogue.yml must contain an object")
     if payload.get("version") != 1:
         raise Rejected("unsupported .dialogue.yml version")
-    if set(payload.keys()) - {"version", "source"}:
+    if set(payload.keys()) - {"version", "source", "history"}:
         raise Rejected("unknown top-level fields")
 
     source = payload.get("source")
@@ -63,6 +110,8 @@ def resolve(project_root, config):
     if path.is_absolute() or ".." in path.parts:
         raise Rejected("source.path must stay inside the Knowledge Repository")
 
+    history = _resolve_history(payload)
+
     return {
         "outcome": "resolved",
         "config_path": config_path,
@@ -72,6 +121,7 @@ def resolve(project_root, config):
             "ref": ref,
             "document_root": document_root,
         },
+        "history": history,
     }
 
 

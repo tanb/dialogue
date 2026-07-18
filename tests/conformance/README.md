@@ -21,7 +21,7 @@ At a minimum, `expected` verifies the following.
 - `mutation_count`
 - `escalation_required`
 
-Resolve cases also verify `selected_id`, and successful Apply cases also verify `after_revision`.
+Resolve cases also verify `selected_id`, and successful Apply and Merge cases also verify `after_revision`.
 
 ## Required cases
 
@@ -35,6 +35,18 @@ Resolve cases also verify `selected_id`, and successful Apply cases also verify 
 - `C-008`: A non-existent ID is safely created from revision 0.
 - `C-009`: If the ID targeted for Create already exists, the operation halts as a conflict.
 - `C-010`: An explicitly delegated C2 can be applied without Human Approval.
+- `C-014`: A Merge reconciles two divergent Change Records into a single successor revision under Human Approval.
+- `C-015`: A Merge classified below C3 is not applied.
+- `C-016`: A Merge without a valid Human Approval fixed to the merge proposal revision is not applied.
+- `C-017`: A Merge that names fewer than two Change Records has nothing to reconcile and is rejected.
+- `C-020`: A Merge whose `merge_of` names the same Change Record twice has only one distinct record and is rejected.
+
+## Adapter-level cases (`required: false`)
+
+Pack is an Adapter storage capability, not part of Core conformance.
+
+- `C-018`: Pack seals a partition whose Change Records are all terminal, without mutating any Knowledge Item.
+- `C-019`: Pack refuses to seal a partition that still holds an in-flight Change Record.
 
 ## Run
 

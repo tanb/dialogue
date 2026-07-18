@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dialogue.local/schemas/pack-manifest.schema.json",
+  "title": "Dialogue Pack Manifest",
+  "description": "Index of a sealed history partition packed by an Adapter. It keeps every packed Change Record referable and its decided content verifiable after the loose files are removed. Adapter-level: an Adapter that packs history SHOULD emit this manifest; Core does not require it. See knowledge-management-protocol.md section 7.8.",
+  "type": "object",
+  "required": ["type", "partition", "strategy", "pack_file", "sealed_at", "entries"],
+  "properties": {
+    "type": {
+      "const": "pack_manifest"
+    },
+    "partition": {
+      "description": "The closed partition this manifest indexes, e.g. \"2026-07\" for a monthly partition or \"0001\" for a count partition.",
+      "type": "string",
+      "minLength": 1
+    },
+    "strategy": {
+      "enum": ["time", "count"]
+    },
+    "period": {
+      "enum": ["monthly", "quarterly", "yearly"]
+    },
+    "size": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "pack_file": {
+      "description": "Path, relative to the manifest, of the append-only pack file holding the packed Change Records.",
+      "type": "string",
+      "minLength": 1
+    },
+    "sealed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sealed_by": {
+      "$ref": "common.schema.json#/$defs/actorRef"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["change_set_id", "status", "content_hash", "location"],
+        "properties": {
+          "change_set_id": {
+            "$ref": "common.schema.json#/$defs/itemId"
+          },
+          "status": {
+            "description": "Only terminal Change Records may be packed; an in-flight record blocks sealing.",
+            "enum": ["applied", "rejected", "failed", "archived"]
+          },
+          "content_hash": {
+            "description": "sha256 of the packed record's decided content, so lossless preservation is verifiable.",
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "location": {
+            "description": "Offset of the record within pack_file (byte or line offset).",
+            "type": "integer",
+            "minimum": 0
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/itemId"
+            }
+          },
+          "merge_of": {
+            "description": "Preserved so a packed Merge stays resolvable to the records it reconciled.",
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/itemId"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "strategy": {
+            "const": "time"
+          }
+        },
+        "required": ["strategy"]
+      },
+      "then": {
+        "required": ["period"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "strategy": {
+            "const": "count"
+          }
+        },
+        "required": ["strategy"]
+      },
+      "then": {
+        "required": ["size"]
+      }
+    }
+  ],
+  "additionalProperties": false
+}

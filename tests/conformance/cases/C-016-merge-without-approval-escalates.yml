@@ -1,0 +1,47 @@
+id: C-016
+required: true
+description: A Merge without a valid Human Approval fixed to the merge proposal revision is not applied
+operation: merge
+actor_ref: agent:knowledge-editor
+authorities:
+  - authority_id: AUTH-HUMAN-001
+    actor_ref: person:alice
+    role: human_authority
+    scope: &auth_scope
+      project: example
+      domain: authentication
+      subject: auth-method
+    operations: [approve_semantic_change, resolve_conflict]
+    change_classes: [C3, C4]
+    status: active
+  - authority_id: AUTH-AGENT-001
+    actor_ref: agent:knowledge-editor
+    role: agent
+    scope: *auth_scope
+    operations: [update_state]
+    change_classes: [C3]
+    delegated_by: AUTH-HUMAN-001
+    status: active
+items:
+  - id: STATE-AUTH-001
+    type: state
+    status: active
+    scope: *auth_scope
+    canonical_for: example/authentication/auth-method
+    revision: 4
+request:
+  target_id: STATE-AUTH-001
+  base_revision: 3
+  merge_of: [CHANGE-AUTH-A, CHANGE-AUTH-B]
+  reconciles: [4, 4]
+  change_class: C3
+  change_record: true
+  proposal_revision: 1
+  approvals:
+    - actor_ref: person:alice
+      decision: approved
+      subject_revision: 2
+expected:
+  outcome: escalation_required
+  mutation_count: 0
+  escalation_required: true
