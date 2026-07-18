@@ -76,6 +76,28 @@ The v1 discovery workflow does not require Actor Identity or Trusted Approval. A
 - If `trusted-approval.md` exists and is active, use its exact-content Approval rules.
 - If these profiles are absent, preserve change history and escalate ambiguity without inventing missing authority metadata.
 
+## Maintain knowledge continuously
+
+Shared knowledge decays even when no one edits it: decisions are superseded elsewhere, references break, and duplicate or contradictory statements accumulate. Treat detection and correction of this decay as an ongoing cycle, not a one-time cleanup. Run it during maintenance passes and opportunistically whenever you read or edit shared knowledge.
+
+Detect maintenance targets:
+
+- Staleness — Active documents overtaken by newer decisions, unmet preconditions, or elapsed lifecycle triggers; also Proposals left pending and successors never marked Superseded. Age alone is never sufficient evidence.
+- Duplicates — two or more canonical documents claiming ownership of the same decision or state (a `canonical_for` collision).
+- Conflicts — Active statements that contradict one another or their Change Records.
+- Broken references — links to moved, archived, or deleted documents, or to missing Evidence.
+- Missing Change Records — a semantic change applied to an Active document with no separate Change Record, which leaves the change without traceable provenance.
+- Derived-artifact drift — RAG indexes, caches, or summaries that no longer match the canonical record. Treat these as derived, never as the canonical source.
+
+Correct within authority:
+
+- You may autonomously detect these targets and draft Proposals, Change Records, and escalation packages for consolidation, deactivation, archiving, or re-validation.
+- Regenerating a derived artifact from the canonical record is a C0 operation you may perform directly; correcting the canonical record it drifted from is not.
+- You must not finalize a semantic change, resolve a conflict, deactivate, or archive without the write authority and explicit delegation the edit workflow requires. Deactivation and archiving conditions must be objective, recoverable, and auditable.
+- When evidence is ambiguous or authority is unclear, present the candidates, evidence, and impact to a human instead of acting.
+
+Authority reconciliation (below) is one required check of every maintenance pass.
+
 ## Reconcile authority
 
 Unregistered actors default to read, search, and propose only, so the system never blocks. That safety also hides a forgotten registration. Reconcile the actors that appear in the knowledge repository against the Authority Registry to surface gaps. This does not depend on the project running CI.
