@@ -53,7 +53,7 @@ npx skills add tanb/dialogue
 
 The distribution boundary is declared by `.claude-plugin/` (the plugin manifest). `skills/` `protocol/` `schemas/` `templates/` are deliverables, while `scripts/` `tests/` are internal assets.
 
-Dialogue's own Knowledge (design knowledge, Proposals, Change Records, Authority Registry) is not included in the product repository; it lives in a separate Knowledge Repository, [tanb/dialogue-dogfooding](https://github.com/tanb/dialogue-dogfooding), which `.dialogue.yml` points to. This keeps the internal governance instance out of the deliverables and dogfoods Dialogue's primary use case (an independent Knowledge Repository) itself. Maintainers validate that Knowledge with `python3 skills/dialogue-knowledge/scripts/check-authority --document-root <checkout>`.
+Dialogue's own Knowledge (design knowledge, Proposals, Change Records, Authority Registry) is not included in the product repository; it lives in a separate Knowledge Repository, [tanb/dialogue-dogfooding](https://github.com/tanb/dialogue-dogfooding), which `.dialogue.yml` points to. This keeps the internal governance instance out of the deliverables and dogfoods Dialogue's primary use case (an independent Knowledge Repository) itself. Maintainers validate that Knowledge with `python3 skills/dialogue-knowledge/scripts/check-authority --document-root <checkout>` (Authority gaps) and `python3 skills/dialogue-knowledge/scripts/check-maintenance --document-root <checkout>` (continuous maintenance: conflicts, duplicates, broken references, missing Change Records, staleness, derived drift).
 
 ## Product entry points
 
