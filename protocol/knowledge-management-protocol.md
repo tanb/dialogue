@@ -210,15 +210,15 @@ Proposal:
                    └→ withdrawn
 
 Change Record:
-  draft → proposed → approved → applied
-                   ├→ rejected
-                   └→ failed
+  draft → proposed → approved → applied → archived
+                   ├→ rejected → archived
+                   └→ failed → archived
 
 Authority Registry:
   draft → proposed → active → superseded → archived
 ```
 
-Moving directly to `archived` from any arbitrary state must not be allowed. Deletion is not a Lifecycle operation; it is an administrative operation governed by a separately defined retention policy.
+Moving directly to `archived` from any arbitrary state must not be allowed. A Change Record may enter `archived` only from a terminal state (`applied`, `rejected`, or `failed`) under a retention policy ([7.6](#76-deactivate-and-archive)); archiving excludes it from normal discovery but preserves its decided content and keeps it referable, so it does not conflict with [5.3](#53-change-record). Deletion is not a Lifecycle operation; it is an administrative operation governed by a separately defined retention policy.
 
 A Merge ([5.3.1](#531-merge)) introduces no new state: it is an ordinary Change Record that follows the `draft → proposed → approved → applied` path. Pack ([7.8](#78-pack-adapter-capability)) is likewise not a Lifecycle transition; it relocates already-terminal Change Records without changing their state.
 
