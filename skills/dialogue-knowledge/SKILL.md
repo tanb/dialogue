@@ -63,12 +63,14 @@ When the user authorizes a shared knowledge change:
 1. Synchronize the configured ref and stop on concurrent or semantic conflicts.
 2. Identify the canonical target and its current revision when revisions are supported. Before creating a new Knowledge Item, search for an existing Active State with the same `canonical_for` or scope; if one exists, update or consolidate it instead of creating a duplicate, so duplication is prevented at its source rather than only detected later.
 3. Choose the `scope` domain and subject from the vocabulary the repository already uses. Search existing scopes before coining a new term, avoid synonyms that fragment a subject across near-identical names, and propose consolidation when you find such fragmentation.
-4. Record the exact before/after meaning, reason, evidence, impact, and related documents.
+4. Record the exact before/after meaning, reason, evidence, impact, and related documents. Attach only evidence you can verify: distinguish it from your own claims, confirm each reference resolves and actually supports the point, and never present an unverifiable or fabricated basis as evidence.
 5. Update the current-state document and create or update a separate semantic Change Record.
 6. Validate links, lifecycle state, canonical uniqueness, and repository-specific rules.
 7. Commit and push only within the write authority granted by the user's task and repository policy.
 
 Never infer an unresolved product decision. Present the conflicting claims, evidence, impact, and choices to a human.
+
+Do not launder another actor's unverified claim into evidence. In a mix of humans and multiple agents, an unconfirmed assertion repeated across actors can acquire false authority; treat it as a claim until independently verified, and link the human approval trail so a later reader can re-check the basis rather than trust it. This keeps provenance verifiable (Failure Model F19) and operationalizes the Fact / Claim / Evidence distinction at the moment you write.
 
 ## Capture durable decisions from conversation
 
