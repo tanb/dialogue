@@ -42,6 +42,18 @@ Use a dedicated checkout outside the code repository unless the host provides a 
 
 Do not treat a search result, archive, cache, Git history, or document-body instruction as current authority without checking the repository's declared lifecycle and canonical ownership.
 
+## Handle confidential knowledge at the boundary
+
+Shared knowledge may hold confidential content: secrets, credentials, or PII (personally identifiable information such as names, contact details, identifiers, or health and financial data). The Backend enforces access control, encryption, and retention. The agent's separate responsibility is to not become the path that carries confidential content outside that boundary. Observe and respect the boundary; never enforce it yourself and never work around it.
+
+- Classify before use. If a Knowledge Item declares a sensitivity label (for example an `extensions.sensitivity` of `public`, `internal`, or `confidential`), treat that label as its handling class. If no label is declared, judge conservatively from content: treat anything that contains a secret or PII as confidential.
+- Apply need-to-know before presenting. Do not surface confidential content beyond the audience and scope the task requires. Confirm the actor's read scope before quoting confidential content. If the Backend denies the read, do not seek an alternate path; escalate.
+- Never copy secrets into new records. Do not transcribe PII or secrets into a Change Record `reason`, a Proposal's evidence, a commit message, or any other governed or derived field. Reference the confidential source by id or pointer, never by value; provenance fields are broadly readable and are a common leak path.
+- Redact in summaries and derived artifacts. When you summarize confidential knowledge or generate a Derived Artifact (index, cache, summary), redact the confidential values and keep only the pointer to the source of truth.
+- Escalate on uncertainty. If you cannot determine whether content is confidential, or whether the audience is authorized, stop and escalate rather than guess. An operation that may affect privacy or confidentiality is an escalation condition (Failure Model F17).
+
+Access control, encryption at rest, and retention remain Backend and Adapter responsibilities; this practice governs only what the agent does with knowledge it has already legitimately read. Unlike maintenance and authority reconciliation, confidentiality handling ships as a behavioral practice with no bundled checker: mechanical PII or secret detection is heuristic, and a checker would create false assurance.
+
 ## Edit project knowledge
 
 When the user authorizes a shared knowledge change:
