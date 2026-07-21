@@ -23,7 +23,6 @@ Read `protocol/trusted-approval.md` in addition only when changing Trusted Appro
 - When a persistent project-level decision is finalized in a conversation, read `skills/dialogue-knowledge/SKILL.md` in full and use the Decision Capture procedure, even if the user has not named the Skill.
 - Treat a clear choice, approval, or an instruction to act on an identifiable proposal as a finalized decision. Do not treat proposals under discussion, expressions of interest, questions, or vague agreement as finalized.
 - Resolve `.dialogue.yml` and read from and write to a dedicated checkout of the configured Git ref and its document root as the canonical record of the Knowledge.
-- Dialogue uses the top level of `main` in the separate Knowledge Repository `https://github.com/tanb/dialogue-dogfooding.git` as the Knowledge root (pointed to by `.dialogue.yml`). The product repository does not include the internal governance instance.
 - Do not create a placeholder URL or an unreachable `.dialogue.yml`.
 
 ## Working principles

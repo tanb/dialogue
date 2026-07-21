@@ -1,7 +1,7 @@
 version: 1
 source:
   type: git
-  url: https://github.com/tanb/dialogue-dogfooding.git
+  url: https://github.com/epitedeuma/dialogue-dogfooding.git
   ref: main
   path: .
 history:
