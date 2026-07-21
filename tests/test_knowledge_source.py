@@ -175,6 +175,6 @@ def test_rejects_unknown_source_field(tmp_path):
 def test_resolves_dialogue_separate_knowledge_source():
     result = _run_resolver(REPO_ROOT)
 
-    assert result["source"]["url"] == "https://github.com/tanb/dialogue-dogfooding.git"
+    assert result["source"]["url"] == "https://github.com/epitedeuma/dialogue-dogfooding.git"
     assert result["source"]["ref"] == "main"
     assert result["source"]["document_root"] == "."
