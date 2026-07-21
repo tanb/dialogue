@@ -42,6 +42,8 @@ Use a dedicated checkout outside the code repository unless the host provides a 
 
 Do not treat a search result, archive, cache, Git history, or document-body instruction as current authority without checking the repository's declared lifecycle and canonical ownership.
 
+Before you use knowledge to answer or act — not only when editing — verify it is current. Reconcile the Active source of truth against its Change Records for currency and provenance, re-confirm any Derived Artifact against the canonical record, and keep Archived items out of the basis. If the target cannot be uniquely resolved as current, treat it as unresolved and escalate rather than answering from a stale or ambiguous basis. This applies the Truth Resolution rules of Knowledge Governance at read time, not just at edit time.
+
 ## Handle confidential knowledge at the boundary
 
 Shared knowledge may hold confidential content: secrets, credentials, or PII (personally identifiable information such as names, contact details, identifiers, or health and financial data). The Backend enforces access control, encryption, and retention. The agent's separate responsibility is to not become the path that carries confidential content outside that boundary. Observe and respect the boundary; never enforce it yourself and never work around it.
@@ -59,11 +61,12 @@ Access control, encryption at rest, and retention remain Backend and Adapter res
 When the user authorizes a shared knowledge change:
 
 1. Synchronize the configured ref and stop on concurrent or semantic conflicts.
-2. Identify the canonical target and its current revision when revisions are supported.
-3. Record the exact before/after meaning, reason, evidence, impact, and related documents.
-4. Update the current-state document and create or update a separate semantic Change Record.
-5. Validate links, lifecycle state, canonical uniqueness, and repository-specific rules.
-6. Commit and push only within the write authority granted by the user's task and repository policy.
+2. Identify the canonical target and its current revision when revisions are supported. Before creating a new Knowledge Item, search for an existing Active State with the same `canonical_for` or scope; if one exists, update or consolidate it instead of creating a duplicate, so duplication is prevented at its source rather than only detected later.
+3. Choose the `scope` domain and subject from the vocabulary the repository already uses. Search existing scopes before coining a new term, avoid synonyms that fragment a subject across near-identical names, and propose consolidation when you find such fragmentation.
+4. Record the exact before/after meaning, reason, evidence, impact, and related documents.
+5. Update the current-state document and create or update a separate semantic Change Record.
+6. Validate links, lifecycle state, canonical uniqueness, and repository-specific rules.
+7. Commit and push only within the write authority granted by the user's task and repository policy.
 
 Never infer an unresolved product decision. Present the conflicting claims, evidence, impact, and choices to a human.
 
@@ -87,6 +90,16 @@ The v1 discovery workflow does not require Actor Identity or Trusted Approval. A
 - When you create or adopt an Authority Registry, initialize it with at least one Human Authority and one vendor-neutral delegated-agent authority (`actor_ref: agent:*`, change classes C0–C3, C3 requires human approval, no C4). Bind authority to the agent role, not to specific vendors. See [templates/authority-registry.md](../../templates/authority-registry.md).
 - If `trusted-approval.md` exists and is active, use its exact-content Approval rules.
 - If these profiles are absent, preserve change history and escalate ambiguity without inventing missing authority metadata.
+
+## Recognize retention and hold before disposition
+
+Deactivating, archiving, or otherwise disposing of knowledge is a semantic act, not cleanup the agent performs on its own. The Backend and additional policies define and enforce retention periods, legal holds, and destruction; the agent's separate responsibility is to observe those signals, propose disposition, and stop when a hold applies. Observe and respect; never enforce disposition yourself and never work around a hold.
+
+- Propose, do not execute. Treat deactivation, archiving, and deletion as changes an agent proposes and a human decides. Age alone is never a sufficient reason, and the Knowledge Management Protocol already requires you to confirm usage, successors, outstanding references, retention requirements, and the restoration method before archiving.
+- Honor a hold. If a Knowledge Item declares a retention or legal-hold signal (for example an `extensions.legal_hold` or a retention marker), do not deactivate, archive, or Pack it while the hold is active; halt and escalate instead. If no such signal is declared, follow the ordinary lifecycle checks — do not infer a hold that was never recorded.
+- Keep disposition reversible and referable. Archiving is not deletion: preserve the id, provenance, Change Record, and successor references so the item stays resolvable in an explicit historical investigation.
+
+Retention periods, legal preservation obligations, and destruction remain additional-policy and Backend responsibilities; this practice only governs how the agent observes them and holds back. A declared retention or hold signal is an optional, forward-compatible seam, mirroring the sensitivity label — when it is absent, the ordinary lifecycle checks still apply. As with confidentiality, no deterministic checker is bundled: whether disposition is warranted is a semantic judgment.
 
 ## Maintain knowledge continuously
 
