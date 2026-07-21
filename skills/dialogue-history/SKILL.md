@@ -49,7 +49,7 @@ Pack relocates the Change Records of a closed partition into fewer physical obje
 
 1. Read `history.pack` via `scripts/resolve-source`. If `strategy: none`, do nothing.
 2. Identify closed partitions: for `time`, a period whose boundary has passed; for `count`, a partition that reached `size` terminal records.
-3. Seal a partition only when **every** Change Record in it is terminal (`applied`, `rejected`, `failed`, or `archived`). If any record is `draft`, `proposed`, or approved-but-not-applied, leave the partition open.
+3. Seal a partition only when **every** Change Record in it is terminal (`applied`, `rejected`, `failed`, or `archived`). If any record is `draft`, `proposed`, or approved-but-not-applied, leave the partition open. A legal hold or retention marker on a record is an additional block on top of the terminal requirement, never a relaxation of it: if any record in the partition declares an active hold, leave the partition open and escalate rather than sealing it.
 4. Write the partition to an append-only pack file plus a manifest mapping each `change_set_id` to its location, provenance, Approvals, successor and `merge_of` references, and a content hash. Verify every hash before removing any loose file.
 5. Keep packed records resolvable through the manifest and excluded from normal discovery; include them only in explicit historical investigation, as for Archive.
 6. Never summarize, squash, or collapse records, and never substitute a derived summary for the ledger. Commit and push only within the write authority granted by the user's task and repository policy.
